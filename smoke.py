@@ -1,0 +1,79 @@
+"""Run with .venv/Scripts/python smoke.py [dist/SchoolAuto.exe]."""
+
+import os
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+with tempfile.TemporaryDirectory() as tmp:
+    cmd = sys.argv[1:] or [sys.executable, "app.py"]
+    with subprocess.Popen(
+        cmd + ["--test"],
+        env=dict(os.environ, SCHOOLAUTO_TEST=tmp),
+        stdout=subprocess.PIPE,
+        text=True,
+    ) as server:
+        try:
+            assert server.stdout is not None
+            url = server.stdout.readline().strip()
+            assert url.startswith("http://127.0.0.1:"), url
+            try:
+                urllib.request.urlopen(url + "state", data=b"{}")
+                raise AssertionError("unprotected")
+            except urllib.error.HTTPError as e:
+                assert e.code == 403
+            with sync_playwright() as pw:
+                b = pw.chromium.launch(channel="chrome", headless=True)
+                p = b.new_page()
+                errors = []
+                p.on("pageerror", lambda e: errors.append(str(e)))
+                p.set_default_timeout(4500)
+                p.goto(url)
+                p.click("#demo")
+                p.wait_for_selector("#copy")
+                p.screenshot(path=os.path.join(tmp, "school-demo.png"))
+                assert p.is_enabled("#copy")
+                assert "ЦДЗ" in p.inner_text("#draft")
+                with p.expect_download() as d:
+                    p.click("#export")
+                assert "ЦДЗ" in d.value.path().read_text(encoding="utf-8-sig")
+                p.click("#demo")
+                p.click("#new")
+                for name, val in {
+                    "group": "7-А",
+                    "subject": "Физика",
+                    "topic": "Сила",
+                }.items():
+                    p.fill("[name=" + name + "]", val)
+                p.click("#save")
+                p.wait_for_selector("text=Сила")
+                p.reload()
+                p.wait_for_selector("text=Сила")
+                p.click("#attach")
+                p.fill("[name=title]", "Тест силы")
+                p.click("#save")
+                p.wait_for_selector("#copy:enabled")
+                assert "Тест силы" in p.inner_text("#draft")
+                p.set_viewport_size({"width": 390, "height": 840})
+                assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert not errors, errors
+                b.close()
+            print("PASS: origin guard, demo, export, persistence, match, mobile")
+        finally:
+            if url.startswith("http://127.0.0.1:"):
+                req = urllib.request.Request(
+                    url + "quit",
+                    data=b"{}",
+                    headers={
+                        "Origin": url.rstrip("/"),
+                        "Content-Type": "application/json",
+                        "X-SchoolAuto": "1",
+                    },
+                )
+                urllib.request.urlopen(req)
+            else:
+                server.terminate()
