@@ -344,6 +344,56 @@
         padding: 17px;
       }
     }
+    #learn {
+      background: #d6efbd;
+      color: #153e32;
+      border-color: transparent;
+    }
+    #training {
+      width: min(540px, 94vw);
+      max-height: 90dvh;
+      overflow: auto;
+    }
+    #training progress {
+      width: 100%;
+      height: 8px;
+      accent-color: #196449;
+      margin: 12px 0 20px;
+    }
+    #training h2:focus {
+      outline: none;
+    }
+    #training .choice {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      text-align: left;
+      padding: 13px;
+    }
+    #training .choice[aria-pressed="true"] {
+      border-color: #196449;
+      background: #eef8e8;
+    }
+    #exercise {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 14px;
+      background: #f0f5eb;
+      border-radius: 10px;
+      margin: 12px 0;
+      color: #164638;
+    }
+    #exercise:empty {
+      display: none;
+    }
+    #training .row:last-child {
+      margin-top: 22px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    #training li {
+      margin-bottom: 8px;
+    }
   </style>
   <header>
     <svg
@@ -357,8 +407,8 @@
         d="M3 7l14-4 14 4-14 5zM4 13v13l13 5 13-5V13M17 17v14M8 16l5 2M21 18l5-2"
       /></svg
     ><strong>SchoolAuto</strong><small>На этом компьютере</small
-    ><button class="push" id="demo">Попробовать демо</button
-    ><button id="exit">Выход</button>
+    ><button class="push" id="learn">Обучение</button
+    ><button id="demo">Попробовать демо</button><button id="exit">Выход</button>
   </header>
   <main>
     <nav>
@@ -413,6 +463,20 @@
       вашего подтверждения.
     </footer>
   </main>
+  <dialog id="training" aria-labelledby="stepTitle">
+    <div class="row">
+      <b id="stepCount"></b
+      ><button id="endTour" class="push">Выйти из обучения</button>
+    </div>
+    <progress id="stepMeter" max="5" aria-label="Прогресс обучения"></progress>
+    <h2 tabindex="-1" id="stepTitle"></h2>
+    <div id="lessonBody"></div>
+    <div role="status" id="exercise"></div>
+    <div class="row">
+      <button id="backStep">Назад</button
+      ><button class="primary push" id="nextStep">Далее</button>
+    </div>
+  </dialog>
   <dialog id="modal">
     <form id="form">
       <h2 id="caption"></h2>
@@ -927,6 +991,115 @@
         }
       };
     };
+    // Training uses only fictional inputs and the non-persistent preview endpoint.
+    const course = [
+      [
+        "Первое задание для 7-А",
+        `<p>Соберите черновик по физике и научитесь проверять его перед выдачей.</p><ol><li>Найдите урок в расписании.</li><li>Подберите материал из библиотеки.</li><li>Проверьте, что увидят ученики.</li></ol><p class="muted">Все примеры вымышлены. Обучение не меняет ваш план и ничего не отправляет в школу.</p>`,
+      ],
+      [
+        "Найдите нужный урок",
+        `<p>В «Плане уроков» можно искать по классу, предмету и теме. Выберите физику для <b>7-А</b> на тему «Сила трения».</p><button class="choice" id="otherLesson">08:00 · 7-Б · Физика<br>Сила трения</button><button class="choice" id="pickLesson">09:00 · 7-А · Физика<br>Сила трения</button>`,
+      ],
+      [
+        "Подберите материал",
+        `<p>В карточке урока нажмите «＋ Добавить» или заранее заполните библиотеку. Совпасть должны группа, предмет и тема КТП.</p><p>Какой тест подойдёт для темы «Сила трения»?</p><button class="choice" id="pickRight">7-А · Физика · Сила трения<br>ЦДЗ: Тест «Виды трения»</button><button class="choice" id="pickWrong">7-А · Физика · Давление<br>ЦДЗ: Тест «Давление газа»</button>`,
+      ],
+      [
+        "Проверьте вложения",
+        `<p>В черновике указано название ЦДЗ. Для ЦОК нужна ссылка именно этого класса, а для ЦОР — название ресурса и при наличии ссылка.</p><p><b>Достаточно ли названия ЦДЗ в тексте?</b></p><button class="choice" id="unsafeChoice">Да, тест прикрепится сам</button><button class="choice" id="safeChoice">Нет, нужно отдельно прикрепить тест и сверить получателей</button>`,
+      ],
+      [
+        "Теперь можно начать свой план",
+        `<p>Учебный черновик готов. Он не сохранён и не отправлен.</p><p><b>Вручную:</b> «План уроков» → «＋ Урок». Введите тему и срок, сохраните и добавьте материал.</p><p><b>Из расписания:</b> выйдите из демо, выберите «Подключить расписание» и скопируйте код. В расширении расписания Chrome прочитайте вкладку учителя, проверьте строки и передайте их с кодом. В SchoolAuto нажмите «Проверить приём» → «Сохранить».</p><p class="muted">Кнопка «Для публикации» только создаёт файл. Отдельное расширение «Выдача» после подтверждения отправляет реальное задание. Для обучения оно не нужно.</p>`,
+      ],
+    ];
+    let stage = 0,
+      tourRevision = 0;
+    function showStep(n) {
+      const rev = ++tourRevision;
+      stage = n;
+      const next = $("nextStep"),
+        result = $("exercise");
+      $("stepCount").textContent = `Шаг ${n + 1} из ${course.length}`;
+      $("stepMeter").value = n + 1;
+      $("stepTitle").textContent = course[n][0];
+      $("lessonBody").innerHTML = course[n][1];
+      result.textContent = "";
+      $("backStep").disabled = n === 0;
+      next.disabled = n > 0 && n < 4;
+      next.textContent = n === 0 ? "Начать" : n === 4 ? "Завершить" : "Далее";
+      $("stepTitle").focus({ preventScroll: true });
+      $("training").scrollTop = 0;
+      if (!next.disabled) return;
+      const good = ["", "pickLesson", "pickRight", "safeChoice"][n];
+      const retry = [
+        "",
+        "Это 7-Б. Даже при совпадении темы задания для разных классов не смешиваются.",
+        "Предмет и класс верны, но тема другая. Найдите «Сила трения».",
+        "Название в тексте не заменяет вложение. Попробуйте ещё раз.",
+      ][n];
+      const options = [...$("lessonBody").querySelectorAll("button")];
+      for (const button of options)
+        button.onclick = async () => {
+          for (const b of options)
+            b.setAttribute("aria-pressed", String(b === button));
+          next.disabled = true;
+          if (button.id !== good) {
+            result.textContent = retry;
+            return;
+          }
+          if (n === 2) {
+            for (const b of options) b.disabled = true;
+            const scope = {
+              group: "7-А",
+              subject: "Физика",
+              topic: "Сила трения",
+            };
+            try {
+              const data = await api("preview", {
+                lessons: [
+                  { ...scope, date: now(), time: "09:00", due: day(now(), 7) },
+                ],
+                items: [
+                  {
+                    ...scope,
+                    kind: "ЦДЗ",
+                    title: "Тест «Виды трения»",
+                    url: "",
+                  },
+                ],
+              });
+              if (rev !== tourRevision) return;
+              result.textContent =
+                "Вот ваш учебный черновик:\n\n" + data.plans[0].text;
+            } catch {
+              if (rev === tourRevision) {
+                result.textContent =
+                  "Проверьте, запущен ли SchoolAuto, и повторите выбор.";
+                for (const b of options) b.disabled = false;
+              }
+              return;
+            }
+          } else
+            result.textContent =
+              n === 1
+                ? "Верно! Выбраны 7-А, физика и нужная тема."
+                : "Верно. Перед выдачей проверьте сам тест, класс, дату и срок сдачи.";
+          next.disabled = false;
+        };
+    }
+    $("learn").onclick = () => {
+      $("training").showModal();
+      showStep(0);
+    };
+    $("training").onclose = () => {
+      tourRevision++;
+    };
+    $("endTour").onclick = () => $("training").close();
+    $("backStep").onclick = () => showStep(stage - 1);
+    $("nextStep").onclick = () =>
+      stage === course.length - 1 ? $("training").close() : showStep(stage + 1);
     api("state")
       .then((s) => {
         state = s;

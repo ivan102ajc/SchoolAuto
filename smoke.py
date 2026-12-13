@@ -67,6 +67,35 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert packet["test"] == "Тест силы" and packet["group"] == "7-А"
                 p.set_viewport_size({"width": 390, "height": 840})
                 assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                calls = []
+                p.on("request", lambda req: calls.append(req.url))
+                p.click("#learn")
+                assert p.is_visible("#training") and p.is_disabled("#backStep")
+                p.click("#nextStep")
+                p.click("#backStep")
+                p.click("#nextStep")
+                p.click("#pickLesson")
+                p.click("#nextStep")
+                p.click("#pickWrong")
+                assert p.is_disabled("#nextStep")
+                p.click("#pickRight")
+                p.wait_for_selector("#nextStep:enabled")
+                assert "Тест" in p.inner_text("#exercise")
+                p.click("#nextStep")
+                p.click("#safeChoice")
+                p.click("#nextStep")
+                assert "Подключить расписание" in p.inner_text("#training")
+                assert p.evaluate(
+                    'document.querySelector("#training").scrollWidth <= document.querySelector("#training").clientWidth'
+                )
+                p.click("#nextStep")
+                assert not p.is_visible("#training")
+                assert calls == [url + "preview"], calls
+                assert "Тест силы" in p.inner_text("#draft")
+                p.click("#learn")
+                p.keyboard.press("Escape")
+                assert not p.is_visible("#training")
+                print("PASS: guided training, exercise, no writes, resume planner")
                 assert not errors, errors
                 b.close()
             print("PASS: origin guard, demo, export, persistence, match, mobile")
