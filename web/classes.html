@@ -1,0 +1,128 @@
+<section id="assign" hidden>
+  <div class="row titleLine">
+    <h1>Домашнее задание</h1>
+    <span id="publisherReady" hidden>Расширение подключено</span
+    ><span id="notInstalled" hidden></span
+    ><input id="incomingLessons" type="hidden" /><button
+      class="push"
+      id="sync"
+      hidden
+    >
+      Из расписания
+    </button>
+  </div>
+  <div class="row modes">
+    <button id="simpleMode" aria-pressed="true">Быстрое задание</button
+    ><button id="plannedMode" aria-pressed="false">По урокам</button>
+  </div>
+  <div id="quick" class="workspace">
+    <form id="simpleForm" class="paper">
+      <div class="fields">
+        <label
+          >Предмет<input
+            id="quickSubject"
+            placeholder="Например, литература"
+            list="subjects"
+            maxlength="90"
+            required /></label
+        ><datalist id="subjects">
+          <option>Русский язык</option>
+          <option>Литература</option>
+          <option>Математика</option>
+          <option>История</option></datalist
+        ><label>Сдать до<input type="date" id="quickDue" required /></label>
+      </div>
+      <label
+        >Классы через запятую<input
+          id="quickGroups"
+          placeholder="7-А, 7-Б"
+          required
+          maxlength="190"
+      /></label>
+      <div id="suggested" class="row"></div>
+      <label
+        >Что нужно сделать<textarea
+          id="quickWork"
+          rows="5"
+          maxlength="1200"
+          placeholder="Опишите задание для учеников"
+          required
+        ></textarea>
+      </label>
+      <label
+        >Ссылка на материал или тест <span>· необязательно</span
+        ><input
+          id="quickUrl"
+          type="url"
+          placeholder="https://…"
+          maxlength="900"
+      /></label>
+      <p class="muted">
+        Не указывайте данные учеников. Содержание видно всем, у кого есть
+        ссылка.
+      </p>
+      <button class="primary" id="makeLinks">Создать ссылки для классов</button>
+      <p role="alert" id="quickError"></p>
+    </form>
+    <aside class="paper reviewCard">
+      <h2 id="shareHeading">Для учеников</h2>
+      <p id="shareHint">
+        Заполните задание один раз. Для каждого класса появится отдельная ссылка
+        — отправьте её в чат или вставьте в журнал.
+      </p>
+      <div id="outbox"></div>
+      <small
+        >SchoolAuto не отправляет сообщения и не меняет журнал
+        автоматически.</small
+      >
+      <section id="history" hidden>
+        <h3>Недавние задания</h3>
+        <div id="recent"></div>
+      </section>
+    </aside>
+  </div>
+  <div id="byLesson" hidden>
+    <div class="row">
+      <button id="addClass">＋ Добавить урок</button
+      ><button id="csvLoad">Загрузить CSV</button>
+    </div>
+    <div class="workspace">
+      <div class="paper">
+        <div id="emptyClass">
+          <h2>Пока нет уроков с актуальным сроком</h2>
+          <p>
+            Добавьте урок или загрузите план из CSV. Для задания без расписания
+            вернитесь к быстрому режиму.
+          </p>
+        </div>
+        <div id="chooseClass" hidden>
+          <h2>Выберите задание</h2>
+          <div class="fields">
+            <label>Предмет<select id="subjectPick"></select></label
+            ><label
+              >Задание или название теста<input
+                maxlength="240"
+                list="testList"
+                id="testTitle"
+                placeholder="Введите название" /></label
+            ><datalist id="testList"></datalist>
+          </div>
+          <div class="row split">
+            <h2>Отметьте классы</h2>
+            <button class="push" id="selectAll">Выбрать все</button>
+          </div>
+          <div id="groups"></div>
+          <small>Срок берётся из плана.</small>
+        </div>
+      </div>
+      <aside class="paper reviewCard">
+        <h2>Выбрано</h2>
+        <p id="brief"></p>
+        <div id="destinations"></div>
+        <button id="stageJobs" disabled class="primary">Создать ссылки</button>
+        <p id="queued" role="status"></p>
+        <div id="lessonLinks"></div>
+      </aside>
+    </div>
+  </div>
+</section>

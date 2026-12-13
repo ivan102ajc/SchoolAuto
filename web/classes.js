@@ -6,7 +6,16 @@ $("compose").onclick = () => {
 };
 $("lessons").addEventListener("click", () => (composing = false), true);
 $("items").addEventListener("click", () => (composing = false), true);
-$("firstLesson").onclick = () => $("addClass").click();
+function publisherMode() {
+  const installed = !$("publisherReady").hidden;
+  $("sync").hidden = !installed;
+  if (installed) modeChoice(false);
+}
+new MutationObserver(publisherMode).observe($("publisherReady"), {
+  attributes: true,
+  attributeFilter: ["hidden"],
+});
+publisherMode();
 $("csvLoad").onclick = () => $("importer").click();
 $("selectAll").onclick = () => {
   const boxes = [...$("groups").querySelectorAll("input")];
@@ -43,16 +52,20 @@ function showSummary() {
 }
 function resetQueue() {
   delete $("assign").dataset.jobs;
+  $("lessonLinks").replaceChildren();
   $("queued").textContent = "";
   const count = $("groups").querySelectorAll("input:checked").length;
   $("stageJobs").disabled = !count || !$("testTitle").value.trim();
   showSummary();
-  $("stageJobs").textContent = count
-    ? "Проверить классы (" + count + ")"
-    : "Перейти к проверке";
+  $("stageJobs").textContent = $("publisherReady").hidden
+    ? "Создать ссылки"
+    : count
+      ? "Проверить классы (" + count + ")"
+      : "Перейти к проверке";
 }
 function showClasses() {
   if (!state) return;
+  if (!demo) refreshChips();
   $("compose").disabled = demo;
   $("assign").hidden = demo || !composing || mode !== "lessons";
   $("planner").hidden = !$("assign").hidden;
@@ -139,18 +152,24 @@ $("stageJobs").onclick = () => {
       "Выберите до 15 классов с актуальным сроком.");
   $("assign").dataset.jobs = JSON.stringify(jobs);
   const installed = !$("publisherReady").hidden;
-  $("queued").textContent = installed
-    ? "Список готов. Продолжите проверку во вкладке расширения."
-    : "Список готов, но не отправлен. Подключите «Выдачу» и вернитесь к проверке.";
-  $("guide").open = !installed;
-};
-$("sync").onclick = () => {
-  if (!$("publisherReady").hidden) return;
-  $("guide").open = true;
-  $("guide").querySelector("summary").focus();
+  if (installed) {
+    $("queued").textContent = "Продолжите проверку во вкладке расширения.";
+    return;
+  }
+  displayLinks(
+    jobs.map((j) => ({
+      subject: j.subject,
+      group: j.group,
+      due: j.due,
+      work: j.topic + "\n" + j.test,
+      url: "",
+    })),
+    $("lessonLinks"),
+  );
   $("queued").textContent =
-    "Для чтения расписания нужно расширение Chrome. Установите его по инструкции ниже.";
+    "Скопируйте ссылки для классов. В журнал ничего не отправлено.";
 };
+$("sync").onclick = () => modeChoice(false);
 $("incomingLessons").onchange = () => {
   if (demo || !state || $("assign").hidden || $("modal").open) return;
   try {

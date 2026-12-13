@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><meta name="referrer" content="no-referrer" /><title>
+    Задание · SchoolAuto</title
+  ><style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5f0;
+      color: #173c31;
+      font:
+        17px/1.6 "Segoe UI",
+        sans-serif;
+    }
+    header {
+      background: #103d35;
+      color: white;
+      font-size: 22px;
+      font-weight: 700;
+      padding: 16px max(5%, calc((100% - 680px) / 2));
+    }
+    main {
+      margin: 5vh auto;
+      width: min(90%, 680px);
+      border: 1px solid #d5dfd9;
+      background: white;
+      border-radius: 16px;
+      padding: clamp(18px, 4vw, 36px);
+      overflow-wrap: anywhere;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0 0 6px;
+    }
+    small {
+      color: #516860;
+    }
+    p {
+      white-space: pre-wrap;
+    }
+    a {
+      color: #155747;
+      font-weight: 600;
+    }
+    footer {
+      margin-top: 24px;
+      border-top: 1px solid #d5dfd9;
+      padding-top: 12px;
+    }
+  </style>
+  <header>SchoolAuto</header>
+  <main>
+    <h1 id="title">Задание</h1>
+    <strong id="due"></strong>
+    <p id="work"></p>
+    <a id="material" target="_blank" rel="noopener noreferrer" hidden></a>
+    <footer>
+      <small
+        >Задание передано по ссылке. Открывайте материалы только от знакомого
+        учителя. Ответ сдайте способом, который он указал.</small
+      >
+    </footer>
+  </main>
+  <script>
+    function display() {
+      const el = (k) => document.getElementById(k);
+      el("material").hidden = true;
+      el("material").removeAttribute("href");
+      try {
+        const raw = location.hash
+          .slice(1)
+          .replaceAll("-", "+")
+          .replaceAll("_", "/");
+        if (raw.length > 16000) throw Error();
+        const v = JSON.parse(
+          new TextDecoder("utf-8", { fatal: true }).decode(
+            Uint8Array.from(atob(raw), (c) => c.charCodeAt(0)),
+          ),
+        );
+        if (
+          !["subject", "group", "work", "due"].every(
+            (k) => typeof v[k] === "string" && v[k].trim(),
+          ) ||
+          typeof v.url !== "string" ||
+          !/^\d{4}-\d\d-\d\d$/.test(v.due)
+        )
+          throw Error();
+        if (v.url) {
+          const u = new URL(v.url);
+          if (u.protocol !== "https:" || u.username || u.password)
+            throw Error();
+          el("material").textContent =
+            "Открыть материал · " + u.hostname + " ↗";
+          el("material").href = u.href;
+          el("material").hidden = false;
+        }
+        el("title").textContent = v.subject + " · " + v.group;
+        el("due").textContent =
+          "Сдать до " + v.due.split("-").reverse().join(".");
+        el("work").textContent = v.work;
+      } catch {
+        el("title").textContent = "Ссылка неполная или повреждена";
+        el("due").textContent = "";
+        el("work").textContent = "Попросите учителя прислать ссылку ещё раз.";
+      }
+    }
+    window.addEventListener("hashchange", display);
+    display();
+  </script>
+</html>

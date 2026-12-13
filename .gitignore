@@ -11,3 +11,5 @@ build/
 *.log
 *.zip
 *.exe
+/downloads/
+.vercel/

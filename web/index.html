@@ -1,0 +1,1140 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>SchoolAuto · Задания</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f5f0;
+      color: #1c322f;
+      font:
+        15px/1.5 "Segoe UI",
+        Arial,
+        sans-serif;
+      --line: #dce2da;
+      --ink: #155747;
+    }
+    header,
+    .bar,
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      background: #103d35;
+      color: white;
+      padding: 15px max(4%, calc((100% - 1220px) / 2));
+    }
+    header strong {
+      font: 700 22px "Trebuchet MS";
+      letter-spacing: -0.7px;
+    }
+    svg {
+      width: 32px;
+      height: 32px;
+    }
+    .push {
+      margin-left: auto;
+    }
+    header small {
+      color: #d2ede0;
+    }
+    main {
+      width: 92%;
+      max-width: 1220px;
+      margin: 26px auto;
+    }
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid #cdd7cf;
+      background: white;
+      border-radius: 8px;
+      max-width: 100%;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    button:hover:not(:disabled) {
+      background: #e5eee7;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    button:focus-visible,
+    input:focus,
+    select:focus {
+      outline: 3px solid #db9f44;
+    }
+    .primary,
+    .primary:hover:not(:disabled) {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+    .primary:hover:not(:disabled) {
+      background: #0d4134;
+    }
+    header button {
+      color: white;
+      border-color: #528177;
+      background: none;
+    }
+    header button:hover:not(:disabled) {
+      background: #296054;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 12px;
+    }
+    h1 {
+      font-size: 30px;
+      letter-spacing: -1px;
+      margin: 0;
+    }
+    h2 {
+      font-size: 21px;
+      line-height: 1.3;
+    }
+    h3 {
+      font-size: 15px;
+      margin-top: 22px;
+    }
+    small,
+    .muted,
+    label,
+    footer {
+      color: #586c65;
+      font-size: 13px;
+    }
+    nav {
+      border-bottom: 1px solid #ced8d0;
+      margin-bottom: 24px;
+      gap: 22px;
+    }
+    nav button {
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: none;
+      border-radius: 0;
+      padding: 10px 0;
+      color: #62726b;
+    }
+    nav .on {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .bar {
+      margin: 18px 0;
+    }
+    .bar input {
+      width: 210px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.12fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .grid > * {
+      min-width: 0;
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    article {
+      padding: 24px;
+      overflow-wrap: anywhere;
+      position: sticky;
+      top: 15px;
+    }
+    .entry {
+      display: flex;
+      gap: 14px;
+      text-align: left;
+      width: 100%;
+      border: 0;
+      border-radius: 0;
+      border-top: 1px solid var(--line);
+      padding: 16px;
+      align-items: center;
+      font-weight: 400;
+      overflow-wrap: anywhere;
+    }
+    .entry.on {
+      background: #e4f2e9;
+    }
+    .entry b {
+      display: block;
+      font-weight: 600;
+      font-size: 16px;
+    }
+    .entry time {
+      min-width: 54px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+    .entry span {
+      min-width: 0;
+    }
+    .tag {
+      font-size: 12px;
+      line-height: 1.4;
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+      display: inline-block;
+      background: #e6f4ec;
+      color: #155747;
+      font-weight: 600;
+    }
+    .warn {
+      background: #fff0d6;
+      color: #81510e;
+    }
+    .cap {
+      background: #fafbf8;
+      padding: 12px 17px;
+      color: #51655f;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    #list .entry .tag {
+      margin-left: auto;
+    }
+    .blank {
+      padding: 36px 22px;
+    }
+    .blank h2 {
+      margin-top: 8px;
+    }
+    #draft {
+      background: #f6f7f2;
+      white-space: pre-wrap;
+      padding: 16px;
+      border: 1px dashed #c2cec5;
+      border-radius: 8px;
+      margin: 12px 0;
+      user-select: text;
+    }
+    .danger {
+      color: #953729;
+    }
+    footer {
+      margin-top: 20px;
+    }
+    dialog {
+      border: none;
+      border-radius: 16px;
+      padding: 24px;
+      width: min(510px, 94%);
+      color: inherit;
+    }
+    dialog::backdrop {
+      background: #06292370;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin: 10px 0;
+    }
+    label input,
+    label select {
+      display: block;
+      width: 100%;
+      margin-top: 4px;
+      color: #18362e;
+      font-size: 15px;
+      font-weight: 400;
+    }
+    #notice {
+      position: fixed;
+      bottom: 15px;
+      left: 5%;
+      right: 5%;
+      max-width: 660px;
+      margin: auto;
+      background: #173f39;
+      color: white;
+      padding: 12px;
+      border-radius: 8px;
+      z-index: 5;
+    }
+    #notice:empty,
+    #err:empty {
+      display: none;
+    }
+    #err {
+      color: #a03928;
+    }
+    #help {
+      margin-top: 18px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .gap {
+      margin: 14px 0;
+    }
+    #banner {
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin: 10px 0;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      article {
+        position: static;
+      }
+      #list {
+        max-height: 42vh;
+        overflow: auto;
+      }
+      main {
+        margin: 15px auto;
+      }
+      button {
+        min-height: 44px;
+      }
+      .bar input {
+        width: 100%;
+      }
+      h1 {
+        font-size: 25px;
+      }
+      header small {
+        display: none;
+      }
+      .entry {
+        gap: 7px;
+        padding: 12px;
+      }
+      .entry .tag {
+        white-space: normal;
+        max-width: 82px;
+      }
+      .bar .push {
+        margin-left: 0;
+      }
+      article {
+        padding: 17px;
+      }
+    }
+    #learn {
+      background: #d6efbd;
+      color: #153e32;
+      border-color: transparent;
+    }
+    #training {
+      width: min(540px, 94vw);
+      max-height: 90dvh;
+      overflow: auto;
+    }
+    #training progress {
+      width: 100%;
+      height: 8px;
+      accent-color: #196449;
+      margin: 12px 0 20px;
+    }
+    #training h2:focus {
+      outline: none;
+    }
+    #training .choice {
+      display: block;
+      width: 100%;
+      margin: 8px 0;
+      text-align: left;
+      padding: 13px;
+    }
+    #training .choice[aria-pressed="true"] {
+      border-color: #196449;
+      background: #eef8e8;
+    }
+    #exercise {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      padding: 14px;
+      background: #f0f5eb;
+      border-radius: 10px;
+      margin: 12px 0;
+      color: #164638;
+    }
+    #exercise:empty {
+      display: none;
+    }
+    #training .row:last-child {
+      margin-top: 22px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+    }
+    #training li {
+      margin-bottom: 8px;
+    }
+  @@classes.css@@
+@@quick.css@@
+
+</style>
+  <header>
+    <svg
+      viewBox="0 0 34 34"
+      fill="none"
+      stroke="#bde8a4"
+      stroke-width="2.4"
+      stroke-linejoin="round"
+    >
+      <path
+        d="M3 7l14-4 14 4-14 5zM4 13v13l13 5 13-5V13M17 17v14M8 16l5 2M21 18l5-2"
+      /></svg
+    ><strong>SchoolAuto</strong><small>Данные в браузере</small
+    ><button class="push" id="learn">Обучение</button
+    ><button id="demo">Учебный пример</button>
+  </header>
+  <main>
+    <nav><button id="compose" class="on">Новое задание</button>
+      <button id="lessons" class="on">План уроков</button
+      ><button id="items">Библиотека</button
+      ><button id="importer">Импорт</button>
+      <button id="connect">Расписание из CSV</button>
+    </nav>@@classes.html@@
+<div id="planner" hidden>
+    <div id="banner" class="warn" hidden>
+      Демо · вымышленные материалы. Изменения не сохраняются.
+    </div>
+    <div class="row">
+      <h1 id="heading">План уроков</h1>
+      <button class="push primary" id="prepareWeek">Подготовить неделю</button
+      ><button id="export">Скачать план</button
+      ><button class="primary" id="new">＋ Урок</button>
+    </div>
+    <div class="bar">
+      <button id="prev" aria-label="Предыдущая неделя">←</button
+      ><b id="period"></b
+      ><button id="next" aria-label="Следующая неделя">→</button
+      ><button id="today">Сегодня</button><button id="all">Все даты</button
+      ><input
+        id="search"
+        class="push"
+        type="search"
+        placeholder="Класс, предмет, тема"
+        aria-label="Поиск"
+      />
+    </div>
+    <div class="grid">
+      <section id="list"></section>
+      <article id="detail"></article>
+    </div>
+    <details id="help">
+      <summary>Как подключить расписание и подобрать задания</summary>
+      <p class="gap">
+        Добавьте уроки вручную или загрузите CSV через «Импорт». В
+        библиотеке укажите тот же класс с группой, предмет и тему КТП. Программа
+        автоматически собирает материалы всех трёх видов. Если по одному виду
+        есть несколько вариантов, измените тему лишнего материала или удалите
+        его.
+      </p>
+      <p>
+        Для ЦОК нужна уже выданная ссылка именно этого класса. Название теста
+        ЦДЗ — подсказка для поиска в портале, а не вложенный тест. Сверьте
+        группу, сроки и материалы перед ручной выдачей. Не вводите ФИО, пароли и
+        коды.
+      </p>
+    </details>
+    </div><footer>
+      План и история хранятся в этом браузере. Ссылка на задание не создаёт запись в журнале.
+    </footer>
+  </main>
+  <dialog
+    id="weekly"
+    aria-labelledby="weekTitle"
+    style="width: min(720px, 94vw)"
+  >
+    <h2 id="weekTitle">Задания на неделю</h2>
+    <p id="weekInfo"></p>
+    <p class="muted">
+      Только местные черновики. Проверьте сроки и формулировки. Выданные задания
+      на портале не сверяются.
+    </p>
+    <div id="weekRows"></div>
+    <div class="row gap">
+      <button id="weekClose">Закрыть</button
+      ><button class="primary push" id="weekDownload">Скачать черновики</button>
+    </div>
+  </dialog>
+  <dialog id="training" aria-labelledby="stepTitle">
+    <div class="row">
+      <b id="stepCount"></b
+      ><button id="endTour" class="push">Выйти из обучения</button>
+    </div>
+    <progress id="stepMeter" max="5" aria-label="Прогресс обучения"></progress>
+    <h2 tabindex="-1" id="stepTitle"></h2>
+    <div id="lessonBody"></div>
+    <div role="status" id="exercise"></div>
+    <div class="row">
+      <button id="backStep">Назад</button
+      ><button class="primary push" id="nextStep">Далее</button>
+    </div>
+  </dialog>
+  <dialog id="modal">
+    <form id="form">
+      <h2 id="caption"></h2>
+      <div id="fields"></div>
+      <p id="err" role="alert"></p>
+      <div class="row gap">
+        <button type="button" id="cancel">Отмена</button
+        ><button id="save" class="primary push">Сохранить</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="notice" role="status"></div>
+  <script>
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      esc = (v) =>
+        String(v).replace(
+          /[&<>"']/g,
+          (c) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[c],
+        ),
+      clone = structuredClone;
+    const schema = {
+      lessons: ["date", "time", "group", "subject", "topic", "due"],
+      items: ["group", "subject", "topic", "kind", "title", "url"],
+    };
+    const labels = {
+      date: "Дата урока",
+      time: "Начало",
+      group: "Класс или группа",
+      subject: "Предмет",
+      topic: "Тема по КТП",
+      due: "Срок сдачи",
+      kind: "Вид материала",
+      title: "Название материала",
+      url: "Ссылка HTTPS (обязательно для ЦОК)",
+      sheet: "Название листа Excel",
+    };
+    const iso = (d) =>
+        [
+          d.getFullYear(),
+          String(d.getMonth() + 1).padStart(2, "0"),
+          String(d.getDate()).padStart(2, "0"),
+        ].join("-"),
+      now = () => iso(new Date()),
+      day = (s, n) => {
+        let d = new Date(s + "T12:00");
+        d.setDate(d.getDate() + n);
+        return iso(d);
+      },
+      monday = (s) => day(s, -((new Date(s + "T12:00").getDay() + 6) % 7)),
+      fmt = (s) =>
+        new Date(s + "T12:00").toLocaleDateString("ru-RU", {
+          day: "numeric",
+          month: "short",
+        });
+    let state,
+      mode = "lessons",
+      week = monday(now()),
+      selected = -1,
+      demo = false,
+      timer,
+      visible = [],
+      busy = false;
+    function tell(t) {
+      clearTimeout(timer);
+      $("notice").textContent = t;
+      timer = setTimeout(() => ($("notice").textContent = ""), 5500);
+    }
+    @@web-api.js@@
+
+async function commit(d) {
+      if (busy) throw Error("Дождитесь сохранения");
+      busy = true;
+      try {
+        let body = { items: d.items, lessons: d.lessons, rev: d.rev };
+        state = demo
+          ? { ...body, ...(await api("preview", body)) }
+          : await api("save", body);
+      } finally {
+        busy = false;
+      }
+    }
+    function sample() {
+      let lessons = [],
+        items = [];
+      for (let [n, time, group, subject, topic, kind, title] of [
+        [
+          0,
+          "09:00",
+          "7-А",
+          "Физика",
+          "Сила трения",
+          "ЦДЗ",
+          "Тест · Виды трения",
+        ],
+        [
+          0,
+          "10:00",
+          "8-Б",
+          "Алгебра",
+          "Квадратные уравнения",
+          "ЦОР",
+          "Практикум · Дискриминант",
+        ],
+        [1, "11:00", "7-А", "Русский язык", "Причастный оборот"],
+        [
+          3,
+          "08:30",
+          "6-В",
+          "Литература",
+          "Образ главного героя в рассказе «Уроки французского»",
+        ],
+      ]) {
+        let date = day(week, n);
+        lessons.push({ date, time, group, subject, topic, due: day(date, 7) });
+        if (kind) items.push({ group, subject, topic, kind, title, url: "" });
+      }
+      items.push({
+        ...items[0],
+        kind: "ЦОР",
+        title: "Опыт с наклонной плоскостью",
+      });
+      return { lessons, items };
+    }
+    function switchMode(m) {
+      mode = m;
+      selected = -1;
+      $("search").value = "";
+      render();
+    }
+    @@quick.js@@
+@@classes.js@@
+
+function render() { showClasses();
+      if (!state) return;
+      let L = mode === "lessons";
+      for (let m in schema) $(m).classList.toggle("on", m === mode && $("assign").hidden);
+      $("heading").textContent = L ? "План уроков" : "Библиотека";
+      $("new").textContent = L ? "＋ Урок" : "＋ Материал";
+      $("demo").textContent = demo ? "Выйти из демо" : "Учебный пример";
+      $("banner").hidden = !demo;
+      $("importer").disabled = demo;
+      $("connect").disabled = demo;
+      for (let id of ["prev", "next", "period", "today", "all"])
+        $(id).hidden = !L;
+      $("period").textContent = week
+        ? fmt(week) + " — " + fmt(day(week, 6)) + " " + day(week, 6).slice(0, 4)
+        : "Все даты";
+      let q = $("search").value.trim().toLowerCase();
+      visible = state[mode]
+        .map((r, i) => i)
+        .filter((i) => {
+          let r = state[mode][i];
+          return (
+            (!L || !week || (r.date >= week && r.date <= day(week, 6))) &&
+            Object.values(r).join(" ").toLowerCase().includes(q)
+          );
+        });
+      if (L)
+        visible.sort((a, b) => {
+          let x = state.lessons[a],
+            y = state.lessons[b];
+          return (x.date + x.time).localeCompare(y.date + y.time);
+        });
+      if (!visible.includes(selected)) selected = visible[0] ?? -1;
+      let ready = visible.filter((i) => L && state.plans[i].text).length;
+      $("prepareWeek").hidden = !L;
+      $("export").disabled = !visible.length;
+      $("export").textContent = L ? "Скачать план" : "Скачать CSV";
+      let html = `<div class="cap">${L ? "Уроков" : "Материалов"}: ${visible.length}${L ? " · С черновиком: " + ready : ""}</div>`;
+      for (let i of visible) {
+        let r = state[mode][i],
+          p = state.plans[i];
+        html += `<button class="entry ${selected === i ? "on" : ""}" data-id="${i}">${L ? `<time>${r.time}<br><small>${fmt(r.date)}</small></time>` : ""}<span><b>${esc(r.group)} · ${esc(r.subject)}</b>${esc(L ? r.topic : r.title)}</span><span class="tag ${L && !p.text ? "warn" : ""}">${!L ? r.kind : p.text ? "Черновик" : p.ids.length ? "Уточнить" : "Нет материалов"}</span></button>`;
+      }
+      $("list").innerHTML =
+        html +
+        (visible.length
+          ? ""
+          : `<div class="blank"><h2>${q ? "Ничего не найдено" : L ? "Нет уроков за этот период" : "Добавьте первый материал"}</h2><p>${q ? "Измените запрос." : "Можно добавить запись вручную или загрузить CSV."}</p>${L && state.lessons.length ? '<button id="showall">Показать все уроки</button>' : ""}</div>`);
+      if ($("showall"))
+        $("showall").onclick = () => {
+          week = null;
+          $("search").value = "";
+          render();
+        };
+      let r = state[mode][selected],
+        p = state.plans[selected];
+      let pane = $("detail");
+      if (!r) {
+        pane.innerHTML =
+          '<h2>Как начать</h2><p>Добавьте урок и укажите тему из КТП. Затем добавьте к нему тест, курс или другой ресурс. Для следующих уроков с такой же темой и группой подбор сработает автоматически.</p><button id="guide">Открыть инструкцию</button>';
+        $("guide").onclick = () => ($("help").open = true);
+        return;
+      }
+      let detail = `<small>${esc(r.group)} · ${esc(r.subject)}${L ? " · " + fmt(r.date) + " в " + r.time : ""}</small><h2>${esc(r.topic)}</h2>`;
+      if (L) {
+        detail += `<div class="row"><b>Материалы · ${p.ids.length}</b><button class="push" id="attach">＋ Добавить</button></div>`;
+        for (let j of p.ids)
+          detail += `<button class="entry" data-item="${j}"><span class="tag">${state.items[j].kind}</span>${esc(state.items[j].title)}<small class="push">Изменить</small></button>`;
+        detail +=
+          '<h3>Текст задания</h3><div id="draft">' +
+          esc(
+            p.text ||
+              (p.ids.length
+                ? "Несколько вариантов: " +
+                  p.conflicts.join(", ") +
+                  ". Оставьте один материал каждого вида."
+                : "Нет точного совпадения. Добавьте материал для этой темы."),
+          ) +
+          "</div>" +
+          (r.due < now() ? '<p class="danger">Срок сдачи прошёл.</p>' : "") +
+          `<button class="primary" id="copy" ${p.text && r.due >= now() ? "" : "disabled"}>Копировать текст</button><p class="muted gap">ЦДЗ прикрепляется отдельно в портале. Текст не отправлен.</p>`;
+      } else
+        detail += `<span class="tag">${r.kind}</span><p>${esc(r.title)}</p><p>${esc(r.url)}</p>`;
+      pane.innerHTML =
+        detail +
+        '<div class="row"><button id="edit">Изменить</button><button id="del" class="danger push">Удалить</button></div>';
+      $("edit").onclick = () => editor(mode, selected, r);
+      $("del").onclick = async () => {
+        if (!confirm("Удалить запись с этого компьютера?")) return;
+        let d = clone(state);
+        d[mode].splice(selected, 1);
+        try {
+          await commit(d);
+          selected = -1;
+          render();
+        } catch (e) {
+          tell(e.message);
+        }
+      };
+      if (L) {
+        $("attach").onclick = () => editor("items", -1, r);
+        $("copy").onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(p.text);
+            tell("Скопировано. Проверьте вложения в портале.");
+          } catch {
+            tell("Выделите текст и нажмите Ctrl+C");
+          }
+        };
+      }
+    }
+    $("list").onclick = (e) => {
+      let b = e.target.closest("[data-id]");
+      if (b) {
+        selected = +b.dataset.id;
+        render();
+      }
+    };
+    $("detail").onclick = (e) => {
+      let b = e.target.closest("[data-item]");
+      if (b) editor("items", +b.dataset.item, state.items[+b.dataset.item]);
+    };
+    function field(k, v = "") {
+      return `<label>${labels[k]}${k === "kind" ? '<select name="kind">' + ["ЦДЗ", "ЦОК", "ЦОР"].map((t) => `<option ${v === t ? "selected" : ""}>${t}</option>`).join("") + "</select>" : `<input name="${k}" type="${{ date: "date", time: "time", due: "date", url: "url" }[k] || "text"}" value="${esc(v)}" ${k === "url" ? "" : "required"}>`}</label>`;
+    }
+    function modal(title, html, fn) {
+      $("caption").textContent = title;
+      $("fields").innerHTML = html;
+      $("err").textContent = "";
+      $("save").disabled = false;
+      $("modal").showModal();
+      $("form").onsubmit = async (e) => {
+        e.preventDefault();
+        $("save").disabled = true;
+        try {
+          await fn(new FormData(e.target));
+          $("modal").close();
+          render();
+        } catch (e) {
+          $("err").textContent = e.message;
+        } finally {
+          $("save").disabled = false;
+        }
+      };
+    }
+    $("cancel").onclick = () => $("modal").close();
+    function editor(m, i, r = {}) {
+      let date = week && week !== monday(now()) ? week : now();
+      let defaults = { date, time: "09:00", due: day(date, 7), ...r };
+      modal(
+        m === "lessons" ? "Урок" : "Материал",
+        schema[m].map((k) => field(k, defaults[k])).join(""),
+        async (fd) => {
+          let row = Object.fromEntries([...fd].map(([k, v]) => [k, v.trim()]));
+          let d = clone(state);
+          let j = i < 0 ? d[m].length : i;
+          d[m][j] = row;
+          await commit(d);
+          if (m === mode) {
+            selected = j;
+            $("search").value = "";
+            if (m === "lessons") week = monday(row.date);
+          }
+        },
+      );
+    }
+    function download(rows, name) {
+      let blob = new Blob(
+        [
+          "\ufeff" +
+            rows
+              .map((a) =>
+                a
+                  .map((v) => '"' + String(v).replaceAll('"', '""') + '"')
+                  .join(";"),
+              )
+              .join("\r\n"),
+        ],
+        { type: "text/csv;charset=utf-8" },
+      );
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = (demo ? "demo-" : "") + name + ".csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    $("weekClose").onclick = () => $("weekly").close();
+    $("prepareWeek").onclick = () => {
+      if (!state || mode !== "lessons") return;
+      const start = week || monday(now()),
+        end = day(start, 6);
+      const rows = state.lessons
+        .map((r, i) => ({ r, p: state.plans[i] }))
+        .filter(({ r }) => r.date >= start && r.date <= end)
+        .sort((a, b) =>
+          (a.r.date + a.r.time).localeCompare(b.r.date + b.r.time),
+        );
+      const report = [
+        [
+          "Урок",
+          "Время",
+          "Группа",
+          "Предмет",
+          "Тема",
+          "Срок",
+          "Источник",
+          "Черновик",
+        ],
+      ];
+      const box = $("weekRows");
+      box.replaceChildren();
+      let blocked = 0,
+        templates = 0;
+      for (const { r, p } of rows) {
+        const reason = p.conflicts.length
+          ? "Несколько вариантов: " + p.conflicts.join(", ")
+          : r.due < now()
+            ? "Срок прошёл"
+            : "";
+        const subject = r.subject.trim().toLowerCase();
+        const prompt =
+          subject === "русский язык"
+            ? "Повторите правило по теме «" +
+              r.topic +
+              "». Составьте три предложения с примерами и объясните выбор написания или знаков препинания."
+            : subject === "литература"
+              ? "Дайте письменный ответ по теме «" +
+                r.topic +
+                "». Сформулируйте тезис и подкрепите его двумя цитатами из произведения."
+              : "По теме «" +
+                r.topic +
+                "» сформулируйте три главные мысли, приведите пример и запишите один вопрос для обсуждения.";
+        const text = reason
+          ? ""
+          : p.text ||
+            prompt + "\nСдать до " + r.due.split("-").reverse().join(".");
+        const label = reason || (p.text ? "Библиотека" : "Шаблон");
+        if (reason) blocked++;
+        else if (!p.text) templates++;
+        const card = document.createElement("details");
+        card.className = "gap";
+        card.open = rows.length === 1;
+        card.innerHTML = `<summary>${esc(fmt(r.date) + " · " + r.time + " · " + r.group + " · " + r.subject)} <span class="tag ${p.text && !reason ? "" : "warn"}">${esc(label)}</span></summary><p style="white-space:pre-wrap;overflow-wrap:anywhere" class="gap">${esc(text || "Уточните материал или срок в плане уроков.")}</p>`;
+        if (text) {
+          const b = document.createElement("button");
+          b.textContent = "Копировать текст";
+          b.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(text);
+              b.textContent = "Скопировано";
+            } catch {
+              b.textContent = "Выделите текст и нажмите Ctrl+C";
+            }
+          };
+          card.append(b);
+          report.push([
+            r.date,
+            r.time,
+            r.group,
+            r.subject,
+            r.topic,
+            r.due,
+            label,
+            text,
+          ]);
+        }
+        box.append(card);
+      }
+      $("weekInfo").textContent =
+        fmt(start) +
+        " — " +
+        fmt(end) +
+        " · " +
+        (rows.length
+          ? `Все классы: ${rows.length} ур. Из библиотеки: ${rows.length - templates - blocked}. По шаблону: ${templates}. Пропущено: ${blocked}.`
+          : "Нет уроков. Добавьте урок или выберите другую неделю.");
+      $("weekDownload").disabled = report.length === 1;
+      $("weekDownload").onclick = () => download(report, "week-" + start);
+      $("weekly").showModal();
+    };
+    $("export").onclick = () => {
+      let L = mode === "lessons",
+        keys = schema[mode];
+      download(
+        [
+          [...keys, ...(L ? ["Статус", "Текст"] : [])],
+          ...visible.map((i) => {
+            let r = state[mode][i],
+              p = state.plans[i];
+            return [
+              ...keys.map((k) => r[k]),
+              ...(L
+                ? [
+                    r.due < now()
+                      ? "Срок прошёл"
+                      : p.text
+                        ? "Черновик"
+                        : p.ids.length
+                          ? "Конфликт"
+                          : "Нет материалов",
+                    p.text,
+                  ]
+                : []),
+            ];
+          }),
+        ],
+        L ? "plan" : "library",
+      );
+    };
+    $("importer").onclick = () => {
+      modal(
+        "Импорт без замены данных",
+        `<p>CSV в UTF-8, разделитель — точка с запятой. Для импорта используйте шаблон CSV.</p><div class="row"><button type="button" id="tl">Шаблон уроков</button><button type="button" id="ti">Шаблон библиотеки</button></div><label>Файл CSV<input id="file" type="file" required accept=".csv"></label><div id="book" hidden></div><small>Новые строки будут добавлены целиком. При ошибке изменения не применятся.</small>`,
+        async (fd) => {
+          let file = $("file").files[0];
+          if (file.size > 8000000) throw Error("Файл больше 8 МБ");
+          let rows;
+          if (/\.xlsx$/i.test(file.name)) {
+            let encoded = await new Promise((ok, no) => {
+              let f = new FileReader();
+              f.onload = () => ok(f.result.split(",")[1]);
+              f.onerror = no;
+              f.readAsDataURL(file);
+            });
+            rows = await api("book", {
+              ...Object.fromEntries(fd),
+              file: encoded,
+            });
+          } else rows = await api("csv", { text: await file.text() });
+          if (!rows.length) throw Error("Нет материалов");
+          let m = rows[0].kind ? "items" : "lessons",
+            d = clone(state);
+          d[m].push(...rows);
+          await commit(d);
+          if (m === "lessons") week = monday(rows[0].date);
+          switchMode(m);
+          tell("Добавлено: " + rows.length);
+        },
+      );
+      $("file").onchange = () => {
+        let excel = /\.xlsx$/i.test($("file").value);
+        $("book").hidden = !excel;
+        $("book").innerHTML = excel
+          ? ["sheet", "group", "subject"].map((k) => field(k)).join("")
+          : "";
+      };
+      $("tl").onclick = () => download([schema.lessons], "lessons");
+      $("ti").onclick = () => download([schema.items], "items");
+    };
+    $("demo").onclick = async () => {
+      if (busy || !state) return;
+      document.querySelector("main").inert = true;
+      $("demo").disabled = true;
+      let old = demo;
+      demo = !demo;
+      week = monday(now());
+      try {
+        if (demo) await commit(sample());
+        else state = await api("state");
+        switchMode("lessons");
+      } catch (e) {
+        demo = old;
+        tell(e.message);
+      } finally {
+        document.querySelector("main").inert = false;
+        $("demo").disabled = false;
+      }
+    };
+    $("new").onclick = () => editor(mode, -1);
+    $("search").oninput = render;
+    for (let m in schema) $(m).onclick = () => switchMode(m);
+    for (let [id, n] of [
+      ["prev", -7],
+      ["next", 7],
+      ["today", 0],
+      ["all", null],
+    ])
+      $(id).onclick = () => {
+        week =
+          n === null ? null : n ? day(week || monday(now()), n) : monday(now());
+        selected = -1;
+        render();
+      };
+    $("connect").onclick=()=>$("importer").click();
+// Training uses only fictional inputs and the non-persistent preview endpoint.
+    const course = [
+      [
+        "Первое задание для 7-А",
+        `<p>Соберите черновик по физике и научитесь проверять его перед выдачей.</p><ol><li>Найдите урок в расписании.</li><li>Подберите материал из библиотеки.</li><li>Проверьте, что увидят ученики.</li></ol><p class="muted">Все примеры вымышлены. Обучение не меняет ваш план и ничего не отправляет в школу.</p>`,
+      ],
+      [
+        "Найдите нужный урок",
+        `<p>В «Плане уроков» можно искать по классу, предмету и теме. Выберите физику для <b>7-А</b> на тему «Сила трения».</p><button class="choice" id="otherLesson">08:00 · 7-Б · Физика<br>Сила трения</button><button class="choice" id="pickLesson">09:00 · 7-А · Физика<br>Сила трения</button>`,
+      ],
+      [
+        "Подберите материал",
+        `<p>В карточке урока нажмите «＋ Добавить» или заранее заполните библиотеку. Совпасть должны группа, предмет и тема КТП.</p><p>Какой тест подойдёт для темы «Сила трения»?</p><button class="choice" id="pickRight">7-А · Физика · Сила трения<br>ЦДЗ: Тест «Виды трения»</button><button class="choice" id="pickWrong">7-А · Физика · Давление<br>ЦДЗ: Тест «Давление газа»</button>`,
+      ],
+      [
+        "Проверьте вложения",
+        `<p>В черновике указано название ЦДЗ. Для ЦОК нужна ссылка именно этого класса, а для ЦОР — название ресурса и при наличии ссылка.</p><p><b>Достаточно ли названия ЦДЗ в тексте?</b></p><button class="choice" id="unsafeChoice">Да, тест прикрепится сам</button><button class="choice" id="safeChoice">Нет, нужно отдельно прикрепить тест и сверить получателей</button>`,
+      ],
+      [
+        "Теперь можно начать свой план",
+        `<p>Учебный черновик готов. Он не сохранён и не отправлен.</p><p><b>Вручную:</b> «План уроков» → «＋ Урок». Введите тему и срок, сохраните и добавьте материал.</p><p><b>По ссылке:</b> откройте «Новое задание», заполните форму и скопируйте ссылку для класса.</p>`,
+      ],
+    ];
+    let stage = 0,
+      tourRevision = 0;
+    function showStep(n) {
+      const rev = ++tourRevision;
+      stage = n;
+      const next = $("nextStep"),
+        result = $("exercise");
+      $("stepCount").textContent = `Шаг ${n + 1} из ${course.length}`;
+      $("stepMeter").value = n + 1;
+      $("stepTitle").textContent = course[n][0];
+      $("lessonBody").innerHTML = course[n][1];
+      result.textContent = "";
+      $("backStep").disabled = n === 0;
+      next.disabled = n > 0 && n < 4;
+      next.textContent = n === 0 ? "Начать" : n === 4 ? "Завершить" : "Далее";
+      $("stepTitle").focus({ preventScroll: true });
+      $("training").scrollTop = 0;
+      if (!next.disabled) return;
+      const good = ["", "pickLesson", "pickRight", "safeChoice"][n];
+      const retry = [
+        "",
+        "Это 7-Б. Даже при совпадении темы задания для разных классов не смешиваются.",
+        "Предмет и класс верны, но тема другая. Найдите «Сила трения».",
+        "Название в тексте не заменяет вложение. Попробуйте ещё раз.",
+      ][n];
+      const options = [...$("lessonBody").querySelectorAll("button")];
+      for (const button of options)
+        button.onclick = async () => {
+          for (const b of options)
+            b.setAttribute("aria-pressed", String(b === button));
+          next.disabled = true;
+          if (button.id !== good) {
+            result.textContent = retry;
+            return;
+          }
+          if (n === 2) {
+            for (const b of options) b.disabled = true;
+            const scope = {
+              group: "7-А",
+              subject: "Физика",
+              topic: "Сила трения",
+            };
+            try {
+              const data = await api("preview", {
+                lessons: [
+                  { ...scope, date: now(), time: "09:00", due: day(now(), 7) },
+                ],
+                items: [
+                  {
+                    ...scope,
+                    kind: "ЦДЗ",
+                    title: "Тест «Виды трения»",
+                    url: "",
+                  },
+                ],
+              });
+              if (rev !== tourRevision) return;
+              result.textContent =
+                "Вот ваш учебный черновик:\n\n" + data.plans[0].text;
+            } catch {
+              if (rev === tourRevision) {
+                result.textContent =
+                  "Проверьте, запущен ли SchoolAuto, и повторите выбор.";
+                for (const b of options) b.disabled = false;
+              }
+              return;
+            }
+          } else
+            result.textContent =
+              n === 1
+                ? "Верно! Выбраны 7-А, физика и нужная тема."
+                : "Верно. Перед выдачей проверьте сам тест, класс, дату и срок сдачи.";
+          next.disabled = false;
+        };
+    }
+    $("learn").onclick = () => {
+      $("training").showModal();
+      showStep(0);
+    };
+    $("training").onclose = () => {
+      tourRevision++;
+    };
+    $("endTour").onclick = () => $("training").close();
+    $("backStep").onclick = () => showStep(stage - 1);
+    $("nextStep").onclick = () =>
+      stage === course.length - 1 ? $("training").close() : showStep(stage + 1);
+    api("state")
+      .then((s) => {
+        state = s;
+        render();
+      })
+      .catch(() => tell("Не удалось открыть хранилище браузера."));
+  </script>
+</html>
