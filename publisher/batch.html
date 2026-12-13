@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>Проверка выдачи · SchoolAuto</title
+  ><link rel="stylesheet" href="style.css" />
+  <body class="batch">
+    <h1>Выдать нескольким классам</h1>
+    <p>
+      Оставьте одну вкладку SchoolAuto с подготовленным списком и ровно по одной
+      вкладке расписания с открытой формой и прикреплённым тестом на каждый
+      класс. Вкладки будут переключаться автоматически.
+    </p>
+    <label
+      >Школа — как указано в кабинете учителя<input
+        id="school"
+        maxlength="160" /></label
+    ><button id="inspect">Проверить без выдачи</button>
+    <p id="status" role="status"></p>
+    <div id="results"></div>
+    <section id="approval" hidden>
+      <label
+        ><input id="agree" type="checkbox" /> Проверил все классы, школу,
+        вложения, текст, даты и уроки проверки. Подтверждаю реальную выдачу
+        всему составу каждого указанного класса.</label
+      ><button id="send" disabled>Выдать</button>
+    </section>
+    <script src="issue.js"></script>
+    <script src="shared.js"></script>
+    <script src="batch.js"></script>
+  </body>
+</html>

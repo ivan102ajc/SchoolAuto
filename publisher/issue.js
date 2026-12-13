@@ -80,6 +80,9 @@ async function issue(j, action) {
       fields.filter((s) => /^\d+ урок \(/.test(s)),
       "Не определён урок проверки",
     ).match(/^(\d+) урок \((\d{1,2}:\d{2})\s*[-–]/);
+    if (action === 'previewBatch' && slot) {
+      j.slot=slot[1]; j.start=slot[2].padStart(5,'0');
+    }
     require(slot &&
       slot[1] === j.slot &&
       slot[2].padStart(5, "0") === j.start, "Не совпадает урок проверки");
@@ -126,6 +129,7 @@ async function issue(j, action) {
       !nodes("button").some(
         (b) => norm(b.innerText) === "Выдать домашнее задание",
       ), "Закройте посторонние диалоги");
+    if(action==='previewBatch')return {slot:j.slot,start:j.start};
     if (action !== "send") return "ready";
     started = true;
     Object.getOwnPropertyDescriptor(

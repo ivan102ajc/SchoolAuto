@@ -43,6 +43,7 @@ with sync_playwright() as pw:
             "([j,a])=>(" + source.read_text(encoding="utf8") + ")(j,a)", [data, action]
         )
 
+    assert issue(dict(job,slot='',start=''), 'previewBatch') == {'slot':'2','start':'09:00'}
     assert issue(job, "check") == "ready"
     for k, v in dict(
         group="7-Б",

@@ -1,0 +1,67 @@
+<section
+  id="assign"
+  hidden
+  style="
+    border: 1px solid #99bcb0;
+    border-radius: 16px;
+    padding: 18px;
+    margin: 12px 0;
+    background: #fff;
+  "
+>
+  <div class="row">
+    <h2>Задать ЦДЗ</h2>
+    <span class="tag">Рабочий режим</span
+    ><button class="push" id="addClass">＋ Добавить урок</button>
+  </div>
+  <p id="emptyClass">
+    Добавьте урок для каждого класса или загрузите расписание через «Импорт».
+    Классы появятся здесь.
+  </p>
+  <div id="chooseClass" hidden>
+    <div class="row">
+      <label>Предмет<select id="subjectPick"></select></label
+      ><label style="flex: 1"
+        >Название теста на портале<input
+          maxlength="240"
+          list="testList"
+          id="testTitle"
+          placeholder="Введите или выберите из библиотеки" /></label
+      ><datalist id="testList"></datalist>
+    </div>
+    <p>Отметьте классы и сверьте уроки. Срок указан после стрелки.</p>
+    <div id="groups"></div>
+    <button class="primary" id="stageJobs" disabled>
+      Подготовить к выдаче
+    </button>
+    <p id="queued" role="status"></p>
+  </div>
+  <details id="guide">
+    <summary>Как выдать задания через Chrome</summary>
+    <p>
+      1.
+      <a href="/SchoolAuto-Publisher.zip" download
+        >Скачайте расширение «Выдача»</a
+      >, распакуйте и загрузите папку через chrome://extensions → Режим
+      разработчика → Загрузить распакованное расширение.
+    </p>
+    <p>
+      2. В том же окне Chrome откройте
+      <a
+        href="https://authedu.mosreg.ru/teacher/account/schedule/"
+        target="_blank"
+        rel="noreferrer"
+        >расписание учителя</a
+      >
+      в отдельной вкладке для каждого выбранного класса. На портале прикрепите
+      тест, укажите срок и урок проверки, выберите «Всему классу». Оставьте
+      описание пустым и открытым.
+    </p>
+    <p>
+      3. Не закрывая этот сайт, откройте расширение → «Выдать нескольким
+      классам». Проверьте школу, тест, классы и сроки. После подтверждения
+      расширение заполнит описания и нажмёт выдачу по очереди. Сначала проверьте
+      на учебном стенде. Не переключайте вкладки до завершения.
+    </p>
+  </details>
+</section>

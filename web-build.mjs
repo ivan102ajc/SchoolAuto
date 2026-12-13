@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, mkdirSync, writeFileSync, copyFileSync } from "node:fs";
 let html = readFileSync("index.html", "utf8");
 function section(start, end, body) {
   const i = html.indexOf(start),
@@ -35,5 +35,22 @@ html = html
     "<main>",
     `<main><p class="muted">Веб-версия · Данные сохраняются только в этом браузере. Для переноса используйте CSV. <a href="https://github.com/ivan102ajc/SchoolAuto" target="_blank" rel="noreferrer">Версия для Windows</a></p>`,
   );
+html = html
+  .replace("<nav>", () => readFileSync("classes.html", "utf8") + "<nav>")
+  .replace(
+    "function render() {",
+    () =>
+      readFileSync("classes.js", "utf8") +
+      "\nfunction render() { showClasses();",
+  )
+  .replaceAll("Попробовать демо", "Учебный пример")
+  .replace(
+    "Сервер недоступен. Запустите SchoolAuto.exe.",
+    "Не удалось открыть хранилище браузера.",
+  );
 mkdirSync("build/site", { recursive: true });
 writeFileSync("build/site/index.html", html);
+copyFileSync(
+  "downloads/SchoolAuto-Publisher.zip",
+  "build/site/SchoolAuto-Publisher.zip",
+);
