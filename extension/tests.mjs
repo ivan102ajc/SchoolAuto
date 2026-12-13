@@ -76,6 +76,38 @@ test("visible teacher required", () => {
   assert.equal(page("Родитель"), null);
   assert.equal(page("Учитель", false), null);
 });
+test("Russian and literature: full group labels, explicit lesson topic, next date by subject", () => {
+  page();
+  const query = document.querySelectorAll;
+  const spans = [
+    "Русский язык 7-А",
+    "Литература 7-А",
+    "Русский язык 7-А",
+    "Астрономия 7-А",
+  ].map((name, i) => {
+    const span = query("span")[0];
+    const card = {...span.parentElement.parentElement.parentElement};
+    span.parentElement = {parentElement:{parentElement:card}};
+    span.innerText = name;
+    span.parentElement.parentElement.parentElement.innerText = `${name}\n09:00 - 09:45\n0${i + 1}.12.2031\nТема урока: Тема ${i}\nУченик: Секрет`;
+    return span;
+  });
+  document.querySelectorAll = (q) => (q === "span" ? spans : query(q));
+  const rows = core.scan(core.schedule.source, core.group.source);
+  assert.equal(rows.length, 4);
+  assert.equal(rows[3][3], "Астрономия");
+  assert.deepEqual(rows[0], [
+    "2031-12-01",
+    "09:00",
+    "7-А",
+    "Русский язык",
+    "Тема 0",
+    "2031-12-03",
+  ]);
+  assert.equal(rows[1][3], "Литература");
+  assert.equal(rows[1][5], "");
+  assert.ok(!JSON.stringify(rows).includes("Секрет"));
+});
 test("minimal lesson, no student data, skip ambiguity", () => {
   assert.deepEqual(page(), [["2026-12-02", "08:30", "7-А", "Физика", "", ""]]);
   assert.deepEqual(page("Учитель", true, "\n09:30"), []);

@@ -53,7 +53,7 @@ with (
             assert extension_id
             p.goto("http://" + server.host + "/")
             p.click("#connect")
-            code = p.input_value("#bridgeCode")
+            p.wait_for_selector("#bridgeCode", state="attached")
             q = b.new_page()
             q.goto("chrome-extension://" + extension_id + "/popup.html")
             q.evaluate(
@@ -64,12 +64,12 @@ with (
             ):
                 q.locator("#rows input").nth(i).fill(lesson[k])
             q.locator("#rows input").first.check()
-            q.fill("#pair", code)
             q.click("#transfer")
-            q.wait_for_function(
-                "document.querySelector('#status').textContent.includes('Передано уроков: 1')"
+            q.locator("#status:not(:empty)").wait_for()
+            assert "Передано уроков: 1" in q.inner_text("#status"), q.inner_text(
+                "#status"
             )
-            p.click("#inbox")
+
             p.locator("#incoming li").get_by_text(
                 lesson["topic"], exact=False
             ).wait_for()

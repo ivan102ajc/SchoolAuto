@@ -81,12 +81,39 @@ get("prepare").onclick = () => {
     status.textContent = error.message;
   }
 };
+async function receiver() {
+  const tabs = await chrome.tabs.query({
+    currentWindow: true,
+    url: "http://127.0.0.1/*",
+  });
+  const choices = tabs.filter(
+    (t) =>
+      /^http:\/\/127\.0\.0\.1:\d+\/$/.test(t.url) &&
+      t.title === "SchoolAuto · План уроков",
+  );
+  if (choices.length !== 1)
+    throw Error(
+      "Откройте одну вкладку SchoolAuto в этом окне и нажмите «Подключить расписание».",
+    );
+  const [{ result }] = await chrome.scripting.executeScript({
+    target: { tabId: choices[0].id },
+    func: () => {
+      const field = document.querySelector("dialog[open] #bridgeCode");
+      return field?.readOnly && field.value.startsWith(location.port + ":")
+        ? field.value
+        : null;
+    },
+  });
+  if (!result)
+    throw Error("Сначала нажмите «Подключить расписание» в SchoolAuto.");
+  return result;
+}
 get("transfer").onclick = async () => {
   const button = get("transfer");
   button.disabled = true;
   try {
     const pair = /^(\d{1,5}):([A-Za-z0-9_-]{32})$/.exec(
-      get("pair").value.trim(),
+      get("pair").value.trim() || (await receiver()),
     );
     if (!pair || +pair[1] < 1 || +pair[1] > 65535)
       throw Error("Вставьте код подключения из SchoolAuto целиком.");
@@ -110,7 +137,7 @@ get("transfer").onclick = async () => {
     if (!response.ok || data.count !== rows.length)
       throw Error(data.error || "Подключение не подтверждено.");
     get("pair").value = "";
-    status.textContent = `Передано уроков: ${data.count}. В SchoolAuto нажмите «Проверить приём».`;
+    status.textContent = `Передано уроков: ${data.count}. Вернитесь в SchoolAuto и сохраните изменения.`;
   } catch (e) {
     status.textContent = e.message;
   } finally {

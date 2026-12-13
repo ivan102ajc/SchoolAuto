@@ -36,6 +36,17 @@ with tempfile.TemporaryDirectory() as tmp:
                 p.goto(url)
                 p.click("#demo")
                 p.wait_for_selector("#copy")
+                assert p.locator("#prepareWeek").count() == 1, "No weekly action"
+                p.click("#prepareWeek")
+                assert p.locator("#weekRows details").count() == 4
+                assert "Русский язык" in p.inner_text(
+                    "#weekRows"
+                ) and "Литература" in p.inner_text("#weekRows")
+                with p.expect_download() as wk:
+                    p.click("#weekDownload")
+                report = wk.value.path().read_text(encoding="utf-8-sig")
+                assert "цитат" in report and "предложени" in report and "ЦДЗ" in report
+                p.click("#weekClose")
                 p.screenshot(path=os.path.join(tmp, "school-demo.png"))
                 assert p.is_enabled("#copy")
                 assert "ЦДЗ" in p.inner_text("#draft")

@@ -8,8 +8,9 @@
   <p id="status" role="status">Откройте расписание с ролью «Учитель».</p>
   <section id="editor" hidden>
     <p>
-      Проверьте уроки и отметьте нужные слева. Не вводите данные учеников.<br />Заполните
-      тему и срок. Подгруппа: 7-А (1 подгруппа).
+      Сверьте тему и срок, заполните пропуски и отметьте уроки слева. Срок
+      предложен по следующей видимой дате того же предмета и группы. Не вводите
+      данные учеников.
     </p>
     <div class="grid">
       <span>✓</span><span>Дата</span><span>Время</span><span>Класс</span
@@ -21,16 +22,18 @@
     <a id="download" download="schedule.csv" hidden>Скачать CSV</a>
     <fieldset>
       <legend>Передать напрямую в SchoolAuto</legend>
-      <label
-        >Код из SchoolAuto
-        <input
-          id="pair"
-          type="text"
-          autocomplete="off"
-          spellcheck="false"
-          placeholder="Порт:одноразовый код"
-      /></label>
       <button id="transfer">Передать проверенные уроки</button>
+      <details>
+        <summary>Другое окно или браузер</summary>
+        <label
+          >Код из SchoolAuto<input
+            id="pair"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Порт:одноразовый код"
+        /></label>
+      </details>
     </fieldset>
   </section>
   <script type="module" src="popup.mjs"></script>

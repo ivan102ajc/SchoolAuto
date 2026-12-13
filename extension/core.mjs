@@ -73,17 +73,24 @@ export function scan(pathPattern, groupPattern) {
 
   const cls = new RegExp(groupPattern, "i");
   const subjects =
-    /^(?:Физика|Химия|Алгебра|Геометрия|Информатика|Математика|История|Биология|География|Обществознание|Литература|Русский язык|Английский язык|Физическая культура|Музыка|Технология|Вероятность и статистика)$/i;
+    /^(?:Физика|Химия|Алгебра|Геометрия|Информатика|Математика|История|Биология|География|Обществознание|Литература|Русский язык|Английский язык|Физическая культура|Музыка|Технология|Вероятность и статистика|Труд \(технология\)|Окружающий мир|Литературное чтение|Изобразительное искусство|Немецкий язык|Французский язык|Испанский язык|Китайский язык|Иностранный язык|ОБЗР|Основы безопасности и защиты Родины|Астрономия|История России|Всеобщая история|Право|Экономика|Родной язык|Родная литература)$/i;
+  function parseLabel(s) {
+    const value = s.replace(/[–‑—]/g, "-").replace(/\s+/g, " ");
+    if (cls.test(value)) return [value, ""];
+    const m = value.match(/^(.+?) (\d{1,2}-.+)$/);
+    return m && subjects.test(m[1]) && cls.test(m[2]) ? [m[2], m[1]] : null;
+  }
   const rows = new Map();
   for (const span of document.querySelectorAll("span")) {
     if (span.children.length || !visible(span)) continue;
-    const name = span.innerText.trim().replace(/[–‑—]/g, "-");
-    if (!cls.test(name)) continue;
+    const label = parseLabel(span.innerText.trim());
+    if (!label) continue;
+    const [name, subject] = label;
     const card = span.parentElement?.parentElement?.parentElement;
     if (!card || card === document.body || !visible(card)) continue;
     const parts = lines(card);
     if (
-      parts.filter((s) => cls.test(s.replace(/[–‑—]/g, "-"))).length !== 1 ||
+      parts.filter(parseLabel).length !== 1 ||
       parts.some((s) => /отмен[её]н/i.test(s))
     )
       continue;
@@ -104,8 +111,28 @@ export function scan(pathPattern, groupPattern) {
       .map((s) => s.replace(/^Предмет:\s*/i, ""))
       .filter((s) => subjects.test(s));
     const time = times[0][1].padStart(2, "0") + ":" + times[0][2];
-    const row = [day, time, name, names.length === 1 ? names[0] : "", "", ""];
+    if (subject && !names.includes(subject)) names.push(subject);
+    const topics = parts
+      .map((s) => s.match(/^Тема(?: урока)?:\s*(.{1,240})$/i)?.[1])
+      .filter(Boolean);
+    const row = [
+      day,
+      time,
+      name,
+      names.length === 1 ? names[0] : "",
+      topics.length === 1 ? topics[0] : "",
+      "",
+    ];
     rows.set(JSON.stringify(row), row);
   }
-  return [...rows.values()];
+  const result = [...rows.values()];
+  for (const row of result) {
+    if (!row[0] || !row[3]) continue;
+    const next = result
+      .filter((x) => x[2] === row[2] && x[3] === row[3] && x[0] > row[0])
+      .map((x) => x[0])
+      .sort()[0];
+    if (next) row[5] = next;
+  }
+  return result;
 }

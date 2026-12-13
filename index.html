@@ -422,7 +422,8 @@
     </div>
     <div class="row">
       <h1 id="heading">План уроков</h1>
-      <button class="push" id="export">Скачать план</button
+      <button class="push primary" id="prepareWeek">Подготовить неделю</button
+      ><button id="export">Скачать план</button
       ><button class="primary" id="new">＋ Урок</button>
     </div>
     <div class="bar">
@@ -463,6 +464,23 @@
       вашего подтверждения.
     </footer>
   </main>
+  <dialog
+    id="weekly"
+    aria-labelledby="weekTitle"
+    style="width: min(720px, 94vw)"
+  >
+    <h2 id="weekTitle">Задания на неделю</h2>
+    <p id="weekInfo"></p>
+    <p class="muted">
+      Только местные черновики. Проверьте сроки и формулировки. Выданные задания
+      на портале не сверяются.
+    </p>
+    <div id="weekRows"></div>
+    <div class="row gap">
+      <button id="weekClose">Закрыть</button
+      ><button class="primary push" id="weekDownload">Скачать черновики</button>
+    </div>
+  </dialog>
   <dialog id="training" aria-labelledby="stepTitle">
     <div class="row">
       <b id="stepCount"></b
@@ -596,15 +614,13 @@
           "ЦОР",
           "Практикум · Дискриминант",
         ],
-        [1, "11:00", "7-А", "Физика", "Давление"],
+        [1, "11:00", "7-А", "Русский язык", "Причастный оборот"],
         [
           3,
           "08:30",
           "6-В",
-          "География",
-          "Мировой океан",
-          "ЦДЗ",
-          "Проверка по карте",
+          "Литература",
+          "Образ главного героя в рассказе «Уроки французского»",
         ],
       ]) {
         let date = day(week, n);
@@ -657,6 +673,7 @@
         });
       if (!visible.includes(selected)) selected = visible[0] ?? -1;
       let ready = visible.filter((i) => L && state.plans[i].text).length;
+      $("prepareWeek").hidden = !L;
       $("export").disabled = !visible.length;
       $("export").textContent = L ? "Скачать план" : "Скачать CSV";
       let html = `<div class="cap">${L ? "Уроков" : "Материалов"}: ${visible.length}${L ? " · С черновиком: " + ready : ""}</div>`;
@@ -830,6 +847,100 @@
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
+    $("weekClose").onclick = () => $("weekly").close();
+    $("prepareWeek").onclick = () => {
+      if (!state || mode !== "lessons") return;
+      const start = week || monday(now()),
+        end = day(start, 6);
+      const rows = state.lessons
+        .map((r, i) => ({ r, p: state.plans[i] }))
+        .filter(({ r }) => r.date >= start && r.date <= end)
+        .sort((a, b) =>
+          (a.r.date + a.r.time).localeCompare(b.r.date + b.r.time),
+        );
+      const report = [
+        [
+          "Урок",
+          "Время",
+          "Группа",
+          "Предмет",
+          "Тема",
+          "Срок",
+          "Источник",
+          "Черновик",
+        ],
+      ];
+      const box = $("weekRows");
+      box.replaceChildren();
+      let blocked = 0,
+        templates = 0;
+      for (const { r, p } of rows) {
+        const reason = p.conflicts.length
+          ? "Несколько вариантов: " + p.conflicts.join(", ")
+          : r.due < now()
+            ? "Срок прошёл"
+            : "";
+        const subject = r.subject.trim().toLowerCase();
+        const prompt =
+          subject === "русский язык"
+            ? "Повторите правило по теме «" +
+              r.topic +
+              "». Составьте три предложения с примерами и объясните выбор написания или знаков препинания."
+            : subject === "литература"
+              ? "Дайте письменный ответ по теме «" +
+                r.topic +
+                "». Сформулируйте тезис и подкрепите его двумя цитатами из произведения."
+              : "По теме «" +
+                r.topic +
+                "» сформулируйте три главные мысли, приведите пример и запишите один вопрос для обсуждения.";
+        const text = reason
+          ? ""
+          : p.text ||
+            prompt + "\nСдать до " + r.due.split("-").reverse().join(".");
+        const label = reason || (p.text ? "Библиотека" : "Шаблон");
+        if (reason) blocked++;
+        else if (!p.text) templates++;
+        const card = document.createElement("details");
+        card.className = "gap";
+        card.open = rows.length === 1;
+        card.innerHTML = `<summary>${esc(fmt(r.date) + " · " + r.time + " · " + r.group + " · " + r.subject)} <span class="tag ${p.text && !reason ? "" : "warn"}">${esc(label)}</span></summary><p style="white-space:pre-wrap;overflow-wrap:anywhere" class="gap">${esc(text || "Уточните материал или срок в плане уроков.")}</p>`;
+        if (text) {
+          const b = document.createElement("button");
+          b.textContent = "Копировать текст";
+          b.onclick = async () => {
+            try {
+              await navigator.clipboard.writeText(text);
+              b.textContent = "Скопировано";
+            } catch {
+              b.textContent = "Выделите текст и нажмите Ctrl+C";
+            }
+          };
+          card.append(b);
+          report.push([
+            r.date,
+            r.time,
+            r.group,
+            r.subject,
+            r.topic,
+            r.due,
+            label,
+            text,
+          ]);
+        }
+        box.append(card);
+      }
+      $("weekInfo").textContent =
+        fmt(start) +
+        " — " +
+        fmt(end) +
+        " · " +
+        (rows.length
+          ? `Все классы: ${rows.length} ур. Из библиотеки: ${rows.length - templates - blocked}. По шаблону: ${templates}. Пропущено: ${blocked}.`
+          : "Нет уроков. Добавьте урок или выберите другую неделю.");
+      $("weekDownload").disabled = report.length === 1;
+      $("weekDownload").onclick = () => download(report, "week-" + start);
+      $("weekly").showModal();
+    };
     $("export").onclick = () => {
       let L = mode === "lessons",
         keys = schema[mode];
@@ -953,43 +1064,66 @@
       }
       if (demo || $("modal").open) return;
       let rows;
+      const sameSlot = (a, b) =>
+        a.date === b.date &&
+        a.time === b.time &&
+        a.group.toLowerCase() === b.group.toLowerCase();
       modal(
         "Подключить расписание",
-        `<p>Скопируйте код в расширение «Расписание учителя». Он действует 5 минут и только для одной передачи.</p><label>Код подключения<input readonly id="bridgeCode" value="${esc(location.port + ":" + code)}"></label><section id="incoming"></section>`,
+        `<p>Оставьте это окно открытым. В соседней вкладке Chrome откройте <a href="https://authedu.mosreg.ru/teacher/account/schedule/" target="_blank" rel="noopener noreferrer">расписание учителя</a>.</p><p>В расширении «Расписание учителя» прочитайте вкладку, отметьте уроки и нажмите «Передать проверенные уроки».</p><p id="waiting" role="status">Ожидаю расписание · 5 минут</p><details><summary>Если вкладки в разных окнах</summary><label>Код подключения<input readonly id="bridgeCode" value="${esc(location.port + ":" + code)}"></label></details><section id="incoming"></section>`,
         async () => {
-          if (!rows) throw Error("Сначала нажмите «Проверить приём».");
+          if (!rows) throw Error("Уроки ещё не поступили.");
           const d = clone(state);
-          d.lessons.push(...rows);
+          for (const row of rows) {
+            const i = d.lessons.findIndex((x) => sameSlot(x, row));
+            if (i < 0) d.lessons.push(row);
+            else if (
+              $("incoming").querySelector(`[data-update="${i}"]`)?.checked
+            )
+              d.lessons[i] = row;
+          }
           await commit(d);
           week = monday(rows[0].date);
           switchMode("lessons");
-          tell("Добавлено уроков: " + rows.length);
+          tell("Расписание сохранено. Выдача не выполнялась.");
         },
       );
       $("save").disabled = true;
-      const read = document.createElement("button");
-      read.type = "button";
-      read.textContent = "Проверить приём";
-      read.id = "inbox";
       const incoming = $("incoming");
-      incoming.before(read);
-      read.onclick = async () => {
-        read.disabled = true;
-        $("err").textContent = "";
+      async function receive() {
+        if (!incoming.isConnected || !$("modal").open) return;
         try {
           const batch = await api("bridge/inbox", { code });
           if (!incoming.isConnected || !$("modal").open) return;
-          if (!batch.rows.length) throw Error("Уроки ещё не поступили.");
+          if (!batch.rows.length) {
+            setTimeout(receive, 1200);
+            return;
+          }
           rows = batch.rows;
-          incoming.innerHTML = `<h3>Получено: ${rows.length}</h3><ul>${rows.map((r) => `<li>${esc(r.date + " " + r.time + " · " + r.group + " · " + r.subject + " · " + r.topic + " → " + r.due)}</li>`).join("")}</ul>`;
+          $("waiting").textContent =
+            `Получено: ${rows.length}. Новые уроки добавятся после сохранения. Замены отметьте отдельно.`;
+          incoming.innerHTML = `<ul>${rows
+            .map((r) => {
+              const i = state.lessons.findIndex((x) => sameSlot(x, r)),
+                prev = state.lessons[i];
+              const status = !prev
+                ? "Новый"
+                : schema.lessons.every((k) => r[k] === prev[k])
+                  ? "Уже в плане"
+                  : `<label><input type="checkbox" data-update="${i}"> Заменить: ${esc(prev.subject + " · " + prev.topic + " → " + prev.due)}</label>`;
+              return `<li>${esc(r.date + " " + r.time + " · " + r.group + " · " + r.subject + " · " + r.topic + " → " + r.due)} — ${status}</li>`;
+            })
+            .join("")}</ul>`;
           $("save").disabled = false;
         } catch (e) {
-          if (incoming.isConnected) {
-            read.disabled = false;
+          if (incoming.isConnected && $("modal").open) {
+            $("waiting").textContent =
+              "Приём завершён. Откройте подключение заново.";
             $("err").textContent = e.message;
           }
         }
-      };
+      }
+      receive();
     };
     // Training uses only fictional inputs and the non-persistent preview endpoint.
     const course = [
@@ -1011,7 +1145,7 @@
       ],
       [
         "Теперь можно начать свой план",
-        `<p>Учебный черновик готов. Он не сохранён и не отправлен.</p><p><b>Вручную:</b> «План уроков» → «＋ Урок». Введите тему и срок, сохраните и добавьте материал.</p><p><b>Из расписания:</b> выйдите из демо, выберите «Подключить расписание» и скопируйте код. В расширении расписания Chrome прочитайте вкладку учителя, проверьте строки и передайте их с кодом. В SchoolAuto нажмите «Проверить приём» → «Сохранить».</p><p class="muted">Кнопка «Для публикации» только создаёт файл. Отдельное расширение «Выдача» после подтверждения отправляет реальное задание. Для обучения оно не нужно.</p>`,
+        `<p>Учебный черновик готов. Он не сохранён и не отправлен.</p><p><b>Вручную:</b> «План уроков» → «＋ Урок». Введите тему и срок, сохраните и добавьте материал.</p><p><b>Из расписания:</b> выйдите из демо, выберите «Подключить расписание» и откройте расписание в соседней вкладке Chrome. В расширении расписания прочитайте вкладку учителя, проверьте строки и передайте их. В SchoolAuto нажмите «Сохранить», затем «Подготовить неделю».</p><p class="muted">Кнопка «Для публикации» только создаёт файл. Отдельное расширение «Выдача» после подтверждения отправляет реальное задание. Для обучения оно не нужно.</p>`,
       ],
     ];
     let stage = 0,
