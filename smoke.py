@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 
 with tempfile.TemporaryDirectory() as tmp:
     cmd = sys.argv[1:] or [sys.executable, "app.py"]
+    cmd[0] = os.path.abspath(cmd[0])
     with subprocess.Popen(
         cmd + ["--test"],
         env=dict(os.environ, SCHOOLAUTO_TEST=tmp),

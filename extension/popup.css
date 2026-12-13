@@ -1,0 +1,9 @@
+body {width:740px;margin:16px;color:#183346;font:14px/1.5 system-ui}
+h1 {font-size:20px;margin:0 0 12px}
+button,a {padding:8px 12px;border:0;border-radius:6px;color:white;background:#115f63;cursor:pointer;font:inherit}
+button:disabled {opacity:.55;cursor:default}
+a {background:#164989}
+.grid {display:grid;grid-template-columns:24px 126px 62px 1fr 1fr 1fr 126px;gap:5px;margin-bottom:6px}
+input {min-width:0;padding:5px 2px;border:1px solid #879ba6;border-radius:4px}
+#rows {max-height:280px;overflow:auto;margin-bottom:12px}
+#status {color:#92400e}

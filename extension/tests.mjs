@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as core from './core.mjs';
+const url='https://authedu.mosreg.ru/teacher/account/schedule';
+test('exact schedule only',()=>{
+ for(const tail of ['', '/', '?x=2','/?x=1']) assert.ok(core.allowed(url+tail));
+ for(const bad of [url+'/lesson',url+'#x',url.replace('https','http'),url.replace('.ru','.ru.fake')]) assert.ok(!core.allowed(bad));
+});
+const lesson=['2026-12-02','08:30','7-А (1 подгруппа)','Физика','Сила; «А» "Б"','2026-12-03'];
+test('CSV only confirmed, BOM, escaping and CRLF',()=>{
+ assert.equal(core.csv([{values:[]},{confirmed:true,values:lesson}]),'\ufeffdate;time;group;subject;topic;due\r\n2026-12-02;08:30;7-А (1 подгруппа);Физика;"Сила; «А» ""Б""";2026-12-03\r\n');
+ assert.throws(()=>core.csv([]));
+});
+test('reject invalid fields and formulas',()=>{
+ for(const [i,v] of [[0,'2026-02-29'],[1,'24:10'],[2,'Ученик'],[3,''],[4,' =SUM(A1)'],[5,'завтра'],[4,''],[5,''],[5,'2026-11-30']]){
+  const values=lesson.slice(); values[i]=v;assert.throws(()=>core.csv([{values,confirmed:true}]));
+ }
+});
+
+function page(role='Учитель', visible=true, extra='') {
+ const el=innerText=>({innerText,children:[],getClientRects:()=>[1],checkVisibility:()=>true});
+ const button={...el('Школа\n'+role),checkVisibility:()=>visible};
+ const parentElement={parentElement:{parentElement:el('7-А\n8:30 – 9:15\n02.12.2026\nПредмет: Физика\nУченик: Секрет'+extra)}};
+ globalThis.location={href:url};
+ globalThis.document={querySelectorAll:q=>q.startsWith('aside')?[button]:q==='span'?[{...el('7-А'),parentElement}]:[]};
+ return core.scan(core.schedule.source,core.group.source);
+}
+test('visible teacher required',()=>{
+ assert.equal(page('Родитель'),null); assert.equal(page('Учитель',false),null);
+});
+test('minimal lesson, no student data, skip ambiguity',()=>{
+ assert.deepEqual(page(),[['2026-12-02','08:30','7-А','Физика','','']]);
+ assert.deepEqual(page('Учитель',true,'\n09:30'),[]);
+});
+
+import {readFileSync} from 'node:fs';
+test('minimal MV3 and explicit popup flow',async()=>{
+ const m=JSON.parse(readFileSync(new URL('./manifest.json',import.meta.url)));
+ assert.equal(m.manifest_version,3); assert.deepEqual(m.permissions,['activeTab','scripting']);
+ assert.ok(!m.host_permissions && !m.content_scripts && !m.background);
+ const html=readFileSync(new URL(m.action.default_popup,import.meta.url),'utf8');
+ const nodes={};
+ function node(){return {children:[],append(...items){this.children.push(...items)},replaceChildren(){this.children=[]}}}
+ for(const [,id] of html.matchAll(/id="(\w+)"/g)) nodes[id]=node();
+ globalThis.document={getElementById:id=>nodes[id],createElement:node};
+ let calls=0;
+ globalThis.chrome={tabs:{query:async()=>[{id:1,url}]},scripting:{executeScript:async()=>{calls++;return [{result:[]}]}}};
+ await import('./popup.mjs'); assert.equal(calls,0);
+ await nodes.read.onclick();assert.equal(calls,1);
+ nodes.add.onclick(); assert.equal(nodes.rows.children.length,1);
+ nodes.prepare.onclick();assert.ok(nodes.download.hidden);
+ const [check,...inputs]=nodes.rows.children[0].children;
+ lesson.forEach((v,i)=>inputs[i].value=v); check.checked=true;
+ nodes.prepare.onclick(); assert.match(nodes.download.href,/^blob:/);assert.equal(nodes.download.hidden,false);
+ inputs[0].oninput();assert.equal(check.checked,false);assert.equal(nodes.download.hidden,true);
+});
