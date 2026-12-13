@@ -365,6 +365,7 @@
       <button id="lessons" class="on">План уроков</button
       ><button id="items">Библиотека</button
       ><button id="importer">Импорт</button>
+      <button id="connect">Подключить расписание</button>
     </nav>
     <div id="banner" class="warn" hidden>
       Демо · вымышленные материалы. Изменения не сохраняются.
@@ -568,6 +569,7 @@
       $("demo").textContent = demo ? "Выйти из демо" : "Попробовать демо";
       $("banner").hidden = !demo;
       $("importer").disabled = demo;
+      $("connect").disabled = demo;
       for (let id of ["prev", "next", "period", "today", "all"])
         $(id).hidden = !L;
       $("period").textContent = week
@@ -707,6 +709,7 @@
       $("caption").textContent = title;
       $("fields").innerHTML = html;
       $("err").textContent = "";
+      $("save").disabled = false;
       $("modal").showModal();
       $("form").onsubmit = async (e) => {
         e.preventDefault();
@@ -872,6 +875,57 @@
         document.body.textContent =
           "SchoolAuto остановлен. Вкладку можно закрыть.";
       }
+    };
+    $("connect").onclick = async () => {
+      if (!state || demo || $("connect").disabled) return;
+      $("connect").disabled = true;
+      let code;
+      try {
+        ({ code } = await api("bridge/pair"));
+      } catch {
+        return tell("Не удалось создать код подключения.");
+      } finally {
+        $("connect").disabled = demo;
+      }
+      if (demo || $("modal").open) return;
+      let rows;
+      modal(
+        "Подключить расписание",
+        `<p>Скопируйте код в расширение «Расписание учителя». Он действует 5 минут и только для одной передачи.</p><label>Код подключения<input readonly id="bridgeCode" value="${esc(location.port + ":" + code)}"></label><section id="incoming"></section>`,
+        async () => {
+          if (!rows) throw Error("Сначала нажмите «Проверить приём».");
+          const d = clone(state);
+          d.lessons.push(...rows);
+          await commit(d);
+          week = monday(rows[0].date);
+          switchMode("lessons");
+          tell("Добавлено уроков: " + rows.length);
+        },
+      );
+      $("save").disabled = true;
+      const read = document.createElement("button");
+      read.type = "button";
+      read.textContent = "Проверить приём";
+      read.id = "inbox";
+      const incoming = $("incoming");
+      incoming.before(read);
+      read.onclick = async () => {
+        read.disabled = true;
+        $("err").textContent = "";
+        try {
+          const batch = await api("bridge/inbox", { code });
+          if (!incoming.isConnected || !$("modal").open) return;
+          if (!batch.rows.length) throw Error("Уроки ещё не поступили.");
+          rows = batch.rows;
+          incoming.innerHTML = `<h3>Получено: ${rows.length}</h3><ul>${rows.map((r) => `<li>${esc(r.date + " " + r.time + " · " + r.group + " · " + r.subject + " · " + r.topic + " → " + r.due)}</li>`).join("")}</ul>`;
+          $("save").disabled = false;
+        } catch (e) {
+          if (incoming.isConnected) {
+            read.disabled = false;
+            $("err").textContent = e.message;
+          }
+        }
+      };
     };
     api("state")
       .then((s) => {

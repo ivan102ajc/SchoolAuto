@@ -1,16 +1,37 @@
 <!doctype html>
-<html lang="ru"><meta charset="utf-8">
-<title>Расписание учителя</title>
-<link rel="stylesheet" href="popup.css">
-<h1>Расписание учителя</h1>
-<button id="read">Прочитать открытую вкладку</button>
-<p id="status" role="status">Откройте расписание с ролью «Учитель».</p>
-<section id="editor" hidden>
-<p>Проверьте уроки и отметьте нужные слева. Не вводите данные учеников.<br>Заполните тему и срок. Подгруппа: 7-А (1 подгруппа).</p>
-<div class="grid"><span>✓</span><span>Дата</span><span>Время</span><span>Класс</span><span>Предмет</span><span>Тема</span><span>Срок</span></div>
-<div id="rows"></div>
-<button id="add">+ Урок вручную</button>
-<button id="prepare">Подготовить CSV</button>
-<a id="download" download="schedule.csv" hidden>Скачать CSV</a>
-</section>
-<script type="module" src="popup.mjs"></script></html>
+<html lang="ru">
+  <meta charset="utf-8" />
+  <title>Расписание учителя</title>
+  <link rel="stylesheet" href="popup.css" />
+  <h1>Расписание учителя</h1>
+  <button id="read">Прочитать открытую вкладку</button>
+  <p id="status" role="status">Откройте расписание с ролью «Учитель».</p>
+  <section id="editor" hidden>
+    <p>
+      Проверьте уроки и отметьте нужные слева. Не вводите данные учеников.<br />Заполните
+      тему и срок. Подгруппа: 7-А (1 подгруппа).
+    </p>
+    <div class="grid">
+      <span>✓</span><span>Дата</span><span>Время</span><span>Класс</span
+      ><span>Предмет</span><span>Тема</span><span>Срок</span>
+    </div>
+    <div id="rows"></div>
+    <button id="add">+ Урок вручную</button>
+    <button id="prepare">Подготовить CSV</button>
+    <a id="download" download="schedule.csv" hidden>Скачать CSV</a>
+    <fieldset>
+      <legend>Передать напрямую в SchoolAuto</legend>
+      <label
+        >Код из SchoolAuto
+        <input
+          id="pair"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Порт:одноразовый код"
+      /></label>
+      <button id="transfer">Передать проверенные уроки</button>
+    </fieldset>
+  </section>
+  <script type="module" src="popup.mjs"></script>
+</html>
