@@ -13,7 +13,12 @@ async function record(key, mode, value) {
         mode === "get" ? "readonly" : "readwrite",
       );
       const store = tx.objectStore("lessons");
-      const req = mode === "get" ? store.get(key) : store[mode](value, key);
+      const req =
+        mode === "get"
+          ? store.get(key)
+          : mode === "delete"
+            ? store.delete(key)
+            : store[mode](value, key);
       tx.oncomplete = () => ok(req.result);
       tx.onabort = no;
       tx.onerror = no;

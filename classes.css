@@ -1,0 +1,195 @@
+main {
+  max-width: 1120px;
+}
+header {
+  padding-inline: max(4%, calc((100% - 1120px) / 2));
+}
+header strong {
+  margin-right: 4px;
+}
+nav {
+  gap: 20px;
+  margin-bottom: 28px;
+}
+#connect {
+  display: none;
+}
+#importer {
+  margin-left: auto;
+}
+#assign {
+  margin-bottom: 26px;
+}
+#assign h2 {
+  font-size: 19px;
+  letter-spacing: -0.3px;
+}
+#assign h2 b {
+  display: inline-grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  color: #13503b;
+  background: #e4f2dc;
+  font-size: 14px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.titleLine {
+  margin-bottom: 18px;
+}
+#publisherReady {
+  color: #1e644e;
+  font-size: 13px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 32%);
+  gap: 20px;
+  align-items: start;
+}
+.paper {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #d5dfd9;
+  padding: 24px;
+  border-radius: 16px;
+}
+.reviewCard {
+  background: #f8fcf8;
+  overflow-wrap: anywhere;
+}
+.reviewCard p,
+.reviewCard small {
+  line-height: 1.55;
+}
+.reviewCard p {
+  margin: 10px 0;
+}
+.fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(140px, 1fr) minmax(160px, 2fr);
+}
+.fields label {
+  min-width: 0;
+}
+.fields :is(select, input) {
+  width: 100%;
+  margin-top: 5px;
+  color: #19352a;
+  font-size: 15px;
+}
+.split {
+  margin: 25px 0 10px;
+}
+.split h2 {
+  margin-bottom: 0;
+}
+#groups .row {
+  padding: 10px 12px;
+  border: 1px solid #dee5de;
+  border-radius: 10px;
+  background: #fff;
+}
+#groups .row:has(input:checked) {
+  background: #eff8ed;
+  border-color: #70a68e;
+}
+#groups label {
+  min-width: 85px;
+  cursor: pointer;
+  font-size: 16px;
+  color: #153a31;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+#groups input {
+  accent-color: var(--ink);
+  height: 18px;
+  min-height: 18px;
+}
+#groups select {
+  font-size: 14px;
+  background: transparent;
+  border-color: transparent;
+  text-overflow: ellipsis;
+}
+#stageJobs {
+  width: 100%;
+  margin-top: 14px;
+  min-height: 46px;
+}
+#guide {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-size: 14px;
+}
+#notInstalled:not([hidden]) + .guideLabel {
+  display: none;
+}
+#destinations div {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+#destinations small {
+  display: block;
+}
+#queued:empty {
+  display: none;
+}
+#emptyClass p {
+  color: #546861;
+  max-width: 490px;
+  margin: 12px 0 22px;
+}
+#assign a {
+  color: var(--ink);
+  font-weight: 600;
+}
+#assign button {
+  min-height: 44px;
+}
+#assign [hidden],
+#planner[hidden] {
+  display: none !important;
+}
+@media (max-width: 800px) {
+  .workspace,
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .paper {
+    padding: 16px;
+  }
+  nav {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #importer {
+    margin-left: 0;
+  }
+  #groups select {
+    flex-basis: 100% !important;
+  }
+  header small {
+    display: none;
+  }
+  header strong {
+    flex-basis: 70%;
+  }
+  header .push {
+    margin-left: 0;
+  }
+  .titleLine h1 {
+    width: 100%;
+  }
+  #assign h1 {
+    font-size: 25px;
+  }
+  .titleLine .push {
+    margin-left: 0;
+  }
+}

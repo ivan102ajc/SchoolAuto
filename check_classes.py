@@ -36,6 +36,10 @@ with sync_playwright() as pw:
     t.reload()
     t.wait_for_selector("#testTitle")
     t.fill("#testTitle", "Проверка")
+    t.click("#selectAll")
+    assert t.locator("#groups input:checked").count() == 3
+    t.click("#selectAll")
+    assert not t.locator("#groups input:checked").count()
     for i in [0, 2]:
         t.locator("#groups input").nth(i).check()
     t.click("#stageJobs")

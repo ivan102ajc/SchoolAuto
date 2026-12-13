@@ -1,67 +1,86 @@
-<section
-  id="assign"
-  hidden
-  style="
-    border: 1px solid #99bcb0;
-    border-radius: 16px;
-    padding: 18px;
-    margin: 12px 0;
-    background: #fff;
-  "
->
-  <div class="row">
-    <h2>Задать ЦДЗ</h2>
-    <span class="tag">Рабочий режим</span
-    ><button class="push" id="addClass">＋ Добавить урок</button>
+<section id="assign" hidden>
+  <div class="row titleLine">
+    <h1>Задать ЦДЗ</h1>
+    <span id="publisherReady" hidden>Расширение подключено</span
+    ><input id="incomingLessons" type="hidden" /><button
+      class="push primary"
+      id="sync"
+    >
+      Из расписания</button
+    ><button id="addClass">＋ Добавить урок</button>
   </div>
-  <p id="emptyClass">
-    Добавьте урок для каждого класса или загрузите расписание через «Импорт».
-    Классы появятся здесь.
-  </p>
-  <div id="chooseClass" hidden>
-    <div class="row">
-      <label>Предмет<select id="subjectPick"></select></label
-      ><label style="flex: 1"
-        >Название теста на портале<input
-          maxlength="240"
-          list="testList"
-          id="testTitle"
-          placeholder="Введите или выберите из библиотеки" /></label
-      ><datalist id="testList"></datalist>
+  <div class="workspace">
+    <div class="paper">
+      <div id="emptyClass">
+        <h2>Начните с расписания</h2>
+        <p>
+          Нажмите «Из расписания», чтобы получить классы и уроки из кабинета
+          учителя. Без расширения можно добавить урок вручную или загрузить CSV.
+        </p>
+        <div class="row">
+          <button id="firstLesson" class="primary">Добавить первый урок</button
+          ><button id="csvLoad">Загрузить CSV</button>
+        </div>
+      </div>
+      <div id="chooseClass" hidden>
+        <h2><b>1</b> Выберите задание</h2>
+        <div class="fields">
+          <label>Предмет<select id="subjectPick"></select></label
+          ><label
+            >Точное название теста в библиотеке<input
+              maxlength="240"
+              list="testList"
+              id="testTitle"
+              placeholder="Начните вводить название…" /></label
+          ><datalist id="testList"></datalist>
+        </div>
+        <div class="row split">
+          <h2><b>2</b> Отметьте классы</h2>
+          <button class="push" id="selectAll">Выбрать все</button>
+        </div>
+        <div id="groups"></div>
+        <small
+          >В каждой строке можно выбрать другой урок. Срок берётся из
+          плана.</small
+        >
+      </div>
     </div>
-    <p>Отметьте классы и сверьте уроки. Срок указан после стрелки.</p>
-    <div id="groups"></div>
-    <button class="primary" id="stageJobs" disabled>
-      Подготовить к выдаче
-    </button>
-    <p id="queued" role="status"></p>
-  </div>
-  <details id="guide">
-    <summary>Как выдать задания через Chrome</summary>
-    <p>
-      1.
-      <a href="/SchoolAuto-Publisher.zip" download
-        >Скачайте расширение «Выдача»</a
-      >, распакуйте и загрузите папку через chrome://extensions → Режим
-      разработчика → Загрузить распакованное расширение.
-    </p>
-    <p>
-      2. В том же окне Chrome откройте
-      <a
-        href="https://authedu.mosreg.ru/teacher/account/schedule/"
-        target="_blank"
-        rel="noreferrer"
-        >расписание учителя</a
+    <aside class="paper reviewCard">
+      <h2>Перед выдачей</h2>
+      <p class="muted" id="brief">Список получателей появится здесь.</p>
+      <div id="destinations"></div>
+      <button id="stageJobs" disabled class="primary">
+        Перейти к проверке
+      </button>
+      <p id="queued" role="status"></p>
+      <small
+        >Ученик получит задание только после вашего подтверждения в
+        расширении.</small
       >
-      в отдельной вкладке для каждого выбранного класса. На портале прикрепите
-      тест, укажите срок и урок проверки, выберите «Всему классу». Оставьте
-      описание пустым и открытым.
-    </p>
-    <p>
-      3. Не закрывая этот сайт, откройте расширение → «Выдать нескольким
-      классам». Проверьте школу, тест, классы и сроки. После подтверждения
-      расширение заполнит описания и нажмёт выдачу по очереди. Сначала проверьте
-      на учебном стенде. Не переключайте вкладки до завершения.
-    </p>
-  </details>
+      <details id="guide">
+        <summary>
+          <span id="notInstalled">Подключить расширение Chrome</span
+          ><span class="guideLabel">Как работает выдача</span>
+        </summary>
+        <p>
+          <a href="/SchoolAuto-Publisher.zip" download>Скачать «Выдачу» 0.3.0</a
+          >. Распакуйте архив. В chrome://extensions включите режим разработчика
+          и загрузите папку publisher. Для обновления замените файлы в прежней
+          папке и обновите расширение. Перезагрузите сайт.
+        </p>
+        <p>
+          Войдите в
+          <a
+            href="https://authedu.mosreg.ru/teacher/account/schedule/"
+            target="_blank"
+            rel="noreferrer"
+            >расписание учителя</a
+          >
+          в Chrome. Расширение попробует открыть уроки текущей недели и
+          прикрепить тест по точному названию. Портал может сохранить черновик.
+          Если даты или тест не совпадут, выдача остановится.
+        </p>
+      </details>
+    </aside>
+  </div>
 </section>

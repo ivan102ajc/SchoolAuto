@@ -31,12 +31,19 @@ html = html
   )
   .replace("Файл CSV или XLSX", "Файл CSV")
   .replace(".csv,.xlsx", ".csv")
+  .replace("На этом компьютере", "Данные в браузере")
+  .replace("SchoolAuto · План уроков", "SchoolAuto · Задания")
+  .replace("</style>", () => readFileSync("classes.css", "utf8") + "\n</style>")
+  .replace("<nav>", '<nav><button id="compose" class="on">Задать ЦДЗ</button>')
   .replace(
-    "<main>",
-    `<main><p class="muted">Веб-версия · Данные сохраняются только в этом браузере. Для переноса используйте CSV. <a href="https://github.com/ivan102ajc/SchoolAuto" target="_blank" rel="noreferrer">Версия для Windows</a></p>`,
-  );
-html = html
-  .replace("<nav>", () => readFileSync("classes.html", "utf8") + "<nav>")
+    "</nav>",
+    () =>
+      "</nav>" +
+      readFileSync("classes.html", "utf8") +
+      '<div id="planner" hidden>',
+  )
+  .replace("<footer>", "</div><footer>")
+  .replace("m === mode);", 'm === mode && $("assign").hidden);')
   .replace(
     "function render() {",
     () =>

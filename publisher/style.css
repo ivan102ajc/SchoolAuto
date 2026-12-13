@@ -72,3 +72,45 @@ body.batch {
   max-height: none;
   padding: 16px;
 }
+.batch fieldset {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 4px 12px;
+  border: 1px solid #c5d5cd;
+  border-radius: 12px;
+  margin: 12px 0;
+}
+.batch h1 {
+  font-size: 28px;
+  letter-spacing: -0.7px;
+  margin: 12px 0;
+}
+.batch p {
+  font-size: 16px;
+  line-height: 1.55;
+}
+.batch button {
+  padding: 14px;
+  font-size: 16px;
+}
+.batch input:not([type="checkbox"]) {
+  font-size: 16px;
+  margin-top: 8px;
+}
+.batch #inspect {
+  background: white;
+  color: #174e3c;
+}
+.batch a {
+  color: #155747;
+}
+.batch #approval {
+  padding: 16px;
+  background: #fff5e3;
+  border-radius: 10px;
+}
+.batch pre {
+  border-radius: 8px;
+  font-size: 16px;
+  line-height: 1.5;
+}

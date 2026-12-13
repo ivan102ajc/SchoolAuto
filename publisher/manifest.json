@@ -1,7 +1,15 @@
 {
   "manifest_version": 3,
   "name": "SchoolAuto · Выдача",
-  "version": "0.2.0",
+  "version": "0.3.0",
+  "content_scripts": [
+    {
+      "matches": ["https://schoolauto-omega.vercel.app/*"],
+      "js": ["planner.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "background": { "service_worker": "open.js" },
   "optional_host_permissions": [
     "https://authedu.mosreg.ru/*",
     "https://schoolauto-omega.vercel.app/*"

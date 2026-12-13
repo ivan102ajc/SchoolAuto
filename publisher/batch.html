@@ -3,19 +3,34 @@
   <meta charset="utf-8" /><title>Проверка выдачи · SchoolAuto</title
   ><link rel="stylesheet" href="style.css" />
   <body class="batch">
-    <h1>Выдать нескольким классам</h1>
+    <small>SchoolAuto / Выдача ЦДЗ</small>
+    <h1>Проверка перед выдачей</h1>
     <p>
-      Оставьте одну вкладку SchoolAuto с подготовленным списком и ровно по одной
-      вкладке расписания с открытой формой и прикреплённым тестом на каждый
-      класс. Вкладки будут переключаться автоматически.
+      Войдите на портал учителя в этом профиле Chrome. Оставьте вкладку
+      SchoolAuto открытой.
     </p>
     <label
-      >Школа — как указано в кабинете учителя<input
+      >Школа — как в кабинете учителя<input
         id="school"
-        maxlength="160" /></label
-    ><button id="inspect">Проверить без выдачи</button>
+        maxlength="160"
+        placeholder="Полное название школы"
+    /></label>
+    <button id="loadPlan">Показать выбранные задания</button>
+    <p>
+      <button id="inspect">
+        Уже открыли формы? Проверить их без изменений
+      </button>
+    </p>
     <p id="status" role="status"></p>
     <div id="results"></div>
+    <div hidden id="draftNotice">
+      <p>
+        Будут открыты новые вкладки расписания. Расширение попробует создать
+        черновики и прикрепить тест. Портал может сохранить изменения. Выдача
+        ученикам — отдельно после проверки.
+      </p>
+      <button id="autoPrepare">Открыть уроки и прикрепить тест</button>
+    </div>
     <section id="approval" hidden>
       <label
         ><input id="agree" type="checkbox" /> Проверил все классы, школу,
@@ -25,6 +40,7 @@
     </section>
     <script src="issue.js"></script>
     <script src="shared.js"></script>
+    <script src="prepare.js"></script>
     <script src="batch.js"></script>
   </body>
 </html>

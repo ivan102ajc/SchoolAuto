@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>Расписание · SchoolAuto</title
+  ><link rel="stylesheet" href="style.css" />
+  <body class="batch">
+    <small>SchoolAuto / Только чтение</small>
+    <h1>Загрузить уроки</h1>
+    <p>
+      Откройте в этом окне одну вкладку
+      <a
+        href="https://authedu.mosreg.ru/teacher/account/schedule/"
+        target="_blank"
+        rel="noreferrer"
+        >расписания учителя</a
+      >
+      с нужной неделей. Вернитесь сюда и прочитайте видимые уроки. Расширение
+      ничего не меняет в журнале.
+    </p>
+    <button id="scan">Прочитать расписание</button>
+    <p id="status" role="status"></p>
+    <div id="rows"></div>
+    <button hidden id="transfer">Передать выбранные уроки в SchoolAuto</button>
+    <script type="module" src="sync.mjs"></script>
+  </body>
+</html>

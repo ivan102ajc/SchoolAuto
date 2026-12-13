@@ -3,12 +3,17 @@ const $ = (id) => document.getElementById(id),
   say = (s) => ($("status").textContent = s);
 const site = "https://schoolauto-omega.vercel.app/",
   portal = "https://authedu.mosreg.ru/";
-let review, home;
+let review,
+  home,
+  planned,
+  managed = null;
 function ensure(ok, msg = "Форма изменилась. Проверьте вкладки заново.") {
   if (!ok) throw Error(msg);
 }
 function reset() {
   review = null;
+  planned = null;
+  $("draftNotice").hidden = true;
   $("approval").hidden = true;
   $("agree").checked = false;
   $("send").disabled = true;
@@ -22,17 +27,23 @@ $("agree").onchange = () => {
   $("send").disabled = !$("agree").checked;
 };
 function lock(value) {
-  $("inspect").disabled = $("school").disabled = value;
+  $("autoPrepare").disabled =
+    $("loadPlan").disabled =
+    $("inspect").disabled =
+    $("school").disabled =
+      value;
 }
-async function snapshot() {
+async function snapshot(loading = false) {
   const tabs = await chrome.tabs.query({ currentWindow: true });
   const sites = tabs.filter((t) => t.url === site);
   ensure(sites.length === 1, "Оставьте одну вкладку SchoolAuto в этом окне.");
-  const forms = tabs.filter((t) =>
-    /^https:\/\/authedu\.mosreg\.ru\/teacher\/account\/schedule\/?(?:\?[^#]*)?$/.test(
-      t.url,
-    ),
-  );
+  const forms = tabs
+    .filter((t) => !managed || managed.has(t.id))
+    .filter((t) =>
+      /^https:\/\/authedu\.mosreg\.ru\/teacher\/account\/schedule\/?(?:\?[^#]*)?$/.test(
+        t.url,
+      ),
+    );
   const [s] = await chrome.scripting.executeScript({
     target: { tabId: sites[0].id },
     func: () => document.querySelector("#assign:not([hidden])")?.dataset.jobs,
@@ -46,7 +57,7 @@ async function snapshot() {
     Array.isArray(jobs) &&
       jobs.length &&
       jobs.length <= 15 &&
-      forms.length === jobs.length,
+      (loading || forms.length === jobs.length),
     "На каждый класс нужна ровно одна открытая вкладка расписания.",
   );
   const groups = new Set();
@@ -82,6 +93,7 @@ async function snapshot() {
   ensure(groups.size === jobs.length);
   return {
     jobs,
+    source: JSON.stringify([s.documentId, s.result]),
     forms,
     stamp: JSON.stringify([
       s.documentId,
@@ -113,52 +125,8 @@ $("inspect").onclick = async (e) => {
       "Нужен доступ к сайту и расписанию.",
     );
     home = (await chrome.tabs.getCurrent()).id;
-    const { jobs, forms, stamp } = await snapshot(),
-      batch = [];
-    for (const { id } of forms) {
-      await focus(id);
-      const matches = [];
-      for (const { date, due, time, group, subject, topic, test } of jobs) {
-        const j = {
-          school,
-          date,
-          due,
-          time,
-          group,
-          subject,
-          topic,
-          test,
-          text: `${topic}\nЦДЗ: ${test}\nСдать до ${due.split("-").reverse().join(".")}`,
-        };
-        const { result, documentId } = await execute(id, j, "previewBatch");
-        if (result?.slot && result.start)
-          matches.push({
-            id,
-            documentId,
-            j: { ...j, slot: result.slot, start: result.start },
-          });
-      }
-      ensure(
-        matches.length === 1,
-        `Вкладка ${batch.length + 1}: не удалось однозначно сверить школу, урок, срок, тест и получателей. Ничего не отправлено.`,
-      );
-      const row = matches[0],
-        j = row.j;
-      row.key = await fingerprint(j);
-      ensure(
-        !batch.some((x) => x.j.group === j.group) &&
-          !(await record(row.key, "get")),
-        "Дубль класса или уже была попытка выдачи. Проверьте журнал.",
-      );
-      row.log = document.createElement("pre");
-      row.log.textContent = `${school} · ${j.subject} · ${j.group} · всему классу\nУрок ${j.date} ${j.time} → проверка ${j.due} №${j.slot} ${j.start}\n${j.text}`;
-      $("results").append(row.log);
-      batch.push(row);
-    }
-    review = { batch, stamp, until: Date.now() + 90000 };
-    $("approval").hidden = false;
-    $("send").textContent = "Выдать ЦДЗ · классов: " + batch.length;
-    say("Сверьте получателей. Подтверждение действует 90 секунд.");
+    managed = null;
+    await verifyForms();
   } catch (err) {
     say(err.message || "Проверка не пройдена");
   } finally {
@@ -203,6 +171,164 @@ $("send").onclick = async (e) => {
         (uncertain
           ? "Исход неясен. Не повторяйте отправку. Сверьте журнал."
           : err.message || "Проверьте журнал."),
+    );
+  } finally {
+    await restore();
+  }
+};
+async function verifyForms() {
+  const school = $("school").value.trim();
+  $("results").replaceChildren();
+  const { jobs, forms, stamp } = await snapshot(),
+    batch = [];
+  for (const { id } of forms) {
+    await focus(id);
+    const matches = [];
+    for (const { date, due, time, group, subject, topic, test } of jobs) {
+      const j = {
+        school,
+        date,
+        due,
+        time,
+        group,
+        subject,
+        topic,
+        test,
+        text: `${topic}\nЦДЗ: ${test}\nСдать до ${due.split("-").reverse().join(".")}`,
+      };
+      const { result, documentId } = await execute(id, j, "previewBatch");
+      if (result?.slot && result.start)
+        matches.push({
+          id,
+          documentId,
+          j: { ...j, slot: result.slot, start: result.start },
+        });
+    }
+    ensure(
+      matches.length === 1,
+      `Вкладка ${batch.length + 1}: не удалось однозначно сверить школу, урок, срок, тест и получателей. Ничего не отправлено.`,
+    );
+    const row = matches[0],
+      j = row.j;
+    row.key = await fingerprint(j);
+    ensure(
+      !batch.some((x) => x.j.group === j.group) &&
+        !(await record(row.key, "get")),
+      "Дубль класса или уже была попытка выдачи. Проверьте журнал.",
+    );
+    row.log = document.createElement("pre");
+    row.log.textContent = `${school} · ${j.subject} · ${j.group} · всему классу\nУрок ${j.date} ${j.time} → проверка ${j.due} №${j.slot} ${j.start}\n${j.text}`;
+    $("results").append(row.log);
+    batch.push(row);
+  }
+  review = { batch, stamp, until: Date.now() + 90000 };
+  $("approval").hidden = false;
+  $("send").textContent = "Выдать ЦДЗ · классов: " + batch.length;
+  say("Сверьте получателей. Подтверждение действует 90 секунд.");
+}
+$("loadPlan").onclick = async (e) => {
+  if (!e.isTrusted) return;
+  reset();
+  lock(true);
+  managed = null;
+  $("results").replaceChildren();
+  try {
+    const school = $("school").value.trim();
+    ensure(school, "Укажите школу.");
+    ensure(
+      await chrome.permissions.request({ origins: [site + "*", portal + "*"] }),
+      "Разрешите доступ к сайту и расписанию.",
+    );
+    home = (await chrome.tabs.getCurrent()).id;
+    const { jobs, source } = await snapshot(true);
+    for (const j of jobs) {
+      const key = await fingerprint({ ...j, school });
+      ensure(
+        !(await record(key, "get")) && !(await record("draft:" + key, "get")),
+        j.group +
+          ": была попытка создания или выдачи. Проверьте портал и используйте проверку открытых форм.",
+      );
+      const line = document.createElement("pre");
+      line.textContent = `${school} · ${j.subject} · ${j.group} · всему классу\n${j.date} ${j.time} · ${j.topic} → до ${j.due}\nЦДЗ: ${j.test}`;
+      $("results").append(line);
+    }
+    planned = { school, source, jobs };
+    $("draftNotice").hidden = false;
+    say("Сверьте список. На портале пока нет изменений.");
+  } catch (err) {
+    say(err.message);
+  } finally {
+    lock(false);
+  }
+};
+$("autoPrepare").onclick = async (e) => {
+  if (!e.isTrusted || !planned) return;
+  const { school, source, jobs } = planned;
+  reset();
+  lock(true);
+  managed = new Set();
+  let group = "",
+    count = 0;
+  try {
+    for (const job of jobs) {
+      group = job.group;
+      say("Подготовка: " + group);
+      ensure((await snapshot(true)).source === source, "План изменён.");
+      const j = { ...job, school },
+        key = await fingerprint(j);
+      ensure(!(await record(key, "get")), "Урок уже обработан.");
+      const { id } = await chrome.tabs.create({
+        url: portal + "teacher/account/schedule/",
+        active: true,
+      });
+      managed.add(id);
+      let ready = false;
+      for (let i = 0; i < 80; i++) {
+        const tab = await chrome.tabs.get(id);
+        if (
+          tab.status === "complete" &&
+          tab.url?.startsWith(portal + "teacher/account/schedule")
+        ) {
+          ready = true;
+          break;
+        }
+        await new Promise((r) => setTimeout(r, 200));
+      }
+      ensure(ready, "Войдите на портал учителя и проверьте расписание.");
+      await focus(id);
+      ensure((await snapshot(true)).source === source, "План изменён.");
+      await record("draft:" + key, "add", "проверьте черновик");
+      const [draft] = await chrome.scripting.executeScript({
+        target: { tabId: id },
+        func: prepareLesson,
+        args: [j],
+      });
+      if (draft?.result?.beforeCreate) {
+        await record("draft:" + key, "delete");
+        throw Error(draft.result.message);
+      }
+      ensure(
+        draft?.result === "prepared",
+        draft?.result || "Форма не распознана",
+      );
+      const check = await execute(
+        id,
+        { ...j, text: j.topic },
+        "previewBatch",
+        draft.documentId,
+      );
+      ensure(
+        check.result?.slot && check.documentId === draft.documentId,
+        typeof check.result === "string"
+          ? check.result
+          : "Сверьте сроки вручную",
+      );
+      count++;
+    }
+    await verifyForms();
+  } catch (err) {
+    say(
+      `${group}: ${err.message || "Проверка не пройдена"}. Готово форм: ${count}. Выдача не запускалась. Проверьте открытые вкладки, при необходимости завершите подготовку вручную.`,
     );
   } finally {
     await restore();
