@@ -59,6 +59,12 @@ with tempfile.TemporaryDirectory() as tmp:
                 p.click("#save")
                 p.wait_for_selector("#copy:enabled")
                 assert "Тест силы" in p.inner_text("#draft")
+                with p.expect_download() as job:
+                    p.click("#publishFile")
+                import json
+
+                packet = json.loads(job.value.path().read_text(encoding="utf-8"))
+                assert packet["test"] == "Тест силы" and packet["group"] == "7-А"
                 p.set_viewport_size({"width": 390, "height": 840})
                 assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 assert not errors, errors

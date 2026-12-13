@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+  <meta charset="utf-8" /><title>Выдача одного задания</title
+  ><link rel="stylesheet" href="style.css" />
+  <h1>Выдача задания</h1>
+  <p>
+    Экспериментальная версия · всему классу. Сначала откройте пустое описание и
+    прикрепите нужный тест.
+  </p>
+  <form id="review">
+    <label
+      >Файл из SchoolAuto<input type="file" accept=".json" id="file" required
+    /></label>
+    <pre id="summary"></pre>
+    <label
+      >Школа — точно как на кнопке<input id="school" required maxlength="160"
+    /></label>
+    <section>
+      <label
+        >Урок проверки №<input
+          id="slot"
+          type="number"
+          min="1"
+          max="20"
+          required /></label
+      ><label>Начало проверки<input id="start" type="time" required /></label>
+    </section>
+    <button id="check">Проверить без изменений</button>
+  </form>
+  <p id="status" role="status"></p>
+  <div hidden id="confirm">
+    <label
+      ><input id="agree" type="checkbox" /> Проверил школу, класс, урок, срок,
+      ссылки и вложение. Задание ещё не выдавалось.</label
+    ><button id="send" disabled>Выдать всему классу</button>
+  </div>
+  <script src="issue.js"></script>
+  <script src="popup.js"></script>
+</html>

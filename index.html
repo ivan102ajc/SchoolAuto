@@ -408,8 +408,8 @@
       </p>
     </details>
     <footer>
-      Только локальные черновики · SchoolAuto не публикует задания и не меняет
-      журнал.
+      Локальный план · Выдача возможна только через отдельное расширение после
+      вашего подтверждения.
     </footer>
   </main>
   <dialog id="modal">
@@ -657,6 +657,28 @@
       };
       if (L) {
         $("attach").onclick = () => editor("items", -1, r);
+        if (!demo && p.text && r.due >= now()) {
+          const send = document.createElement("button");
+          send.id = "publishFile";
+          send.textContent = "Для публикации ↓";
+          $("copy").after(" ", send);
+          send.onclick = () => {
+            const test =
+              p.ids.map((i) => state.items[i]).find((x) => x.kind === "ЦДЗ")
+                ?.title || "";
+            const packet = { version: 1, ...r, test, text: p.text };
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(
+              new Blob([JSON.stringify(packet)], { type: "application/json" }),
+            );
+            a.download = `schoolauto-${r.date}-${r.time.replace(":", "")}.json`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            tell(
+              "Откройте расширение «SchoolAuto · Выдача» в форме ДЗ и выберите этот файл. Не пересылайте его.",
+            );
+          };
+        }
         $("copy").onclick = async () => {
           try {
             await navigator.clipboard.writeText(p.text);
